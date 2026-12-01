@@ -7,15 +7,15 @@
   --six-halls-gold: var(--gold, #d4af37);
 }
 #partition-six-halls [hidden] { display: none !important; }
-#partition-six-halls [data-hall-theme="kuiwei"] { --six-halls-accent:#e2bd42; }
-#partition-six-halls [data-hall-theme="chiyou"] { --six-halls-accent:#c49af2; }
-#partition-six-halls [data-hall-theme="lieshan"] { --six-halls-accent:#f0ad59; }
-#partition-six-halls [data-hall-theme="siyue"] { --six-halls-accent:#f299c4; }
-#partition-six-halls [data-hall-theme="gonggong"] { --six-halls-accent:#8abaff; }
-#partition-six-halls [data-hall-theme="shennong"] { --six-halls-accent:#8bddaa; }
+#partition-six-halls [data-hall-theme="kuiwei"] { --six-halls-accent:#f2d348; }
+#partition-six-halls [data-hall-theme="chiyou"] { --six-halls-accent:#ff7979; }
+#partition-six-halls [data-hall-theme="lieshan"] { --six-halls-accent:#72df8b; }
+#partition-six-halls [data-hall-theme="siyue"] { --six-halls-accent:#c49aff; }
+#partition-six-halls [data-hall-theme="gonggong"] { --six-halls-accent:#70b6ff; }
+#partition-six-halls [data-hall-theme="shennong"] { --six-halls-accent:#50dfd3; }
 #partition-six-halls .six-halls-hall-tabs { display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px; }
-#partition-six-halls .six-halls-hall-tabs button.seg { padding:8px 4px;white-space:nowrap;font-size:14px; }
-#partition-six-halls .six-halls-hall-tabs button[aria-pressed="true"] { color:var(--six-halls-accent);border-color:var(--six-halls-accent);background:var(--bg2);font-weight:700; }
+#partition-six-halls .six-halls-hall-tabs button.seg { padding:8px 4px;white-space:nowrap;font-size:14px;color:var(--six-halls-accent);border-color:color-mix(in srgb,var(--six-halls-accent) 55%,var(--line)); }
+#partition-six-halls .six-halls-hall-tabs button[aria-pressed="true"] { color:#10110d;border-color:var(--six-halls-accent);background:color-mix(in srgb,var(--six-halls-accent) 70%,var(--bg2));font-weight:700;box-shadow:none; }
 #partition-six-halls .six-halls-profile-heading { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px; }
 #partition-six-halls .six-halls-profile-heading h3 { color:var(--six-halls-accent);margin:0; }
 #partition-six-halls .six-halls-profile,
@@ -73,7 +73,6 @@
 #partition-six-halls summary:focus-visible { outline: 2px solid var(--six-halls-gold); outline-offset: 3px; }
 #partition-six-halls button:disabled { cursor: not-allowed; opacity: .42; }
 #partition-six-halls .six-halls-modes button { padding:10px 8px;font-size:14px;white-space:nowrap; }
-#partition-six-halls .six-halls-modes button[aria-current="page"] { color:var(--six-halls-gold);border-color:var(--six-halls-gold);background:rgba(212,175,55,.1);font-weight:700; }
 #partition-six-halls .six-halls-page { display: grid; gap: 16px; }
 #partition-six-halls .six-halls-muted { color: var(--muted, #aaa08b); font-size: 13px; line-height: 1.7; }
 #partition-six-halls .six-halls-page > .six-halls-muted { margin-bottom: 0; }

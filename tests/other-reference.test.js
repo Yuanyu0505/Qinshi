@@ -6,7 +6,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 test('reference library exposes the confirmed directory order including limited events', () => {
   const data = require('../data/other-reference-data.js');
-  assert.deepEqual(data.sections.map(s => s.name), ['诸子卡','五行天枢录','橙弟子来源','灵宝','极限速度','守护神','功能开放等级','器灵','弟子相关','六堂','机师','战匣丹囊','答题','逐鹿','限时活动','设置']);
+  assert.deepEqual(data.sections.map(s => s.name), ['诸子卡','五行天枢录','橙弟子来源','灵宝','极限速度','守护神','功能开放等级','器灵','弟子相关','六堂','机师','战匣丹囊','答题','逐鹿','限时活动','战纹与翻翻乐','设置']);
   assert.equal(data.elements.length, 28);
   for (const row of data.elements) assert.equal(['金','木','水','火','土'].reduce((n,k)=>n+row[k],0),row['总计']);
   assert.equal(data.elements.filter(r=>r.kind==='气蕴').length,25);
@@ -15,7 +15,7 @@ test('reference library exposes the confirmed directory order including limited 
 });
 test('every supplied image is preserved byte for byte and mapped to a section or explicit archive', () => {
   const data = require('../data/other-reference-data.js');
-  assert.equal(data.images.length,38);
+  assert.equal(data.images.length,39);
   for (const item of data.images) {
     const file=path.join(__dirname,'../assets/other-reference/sources',item.path);
     assert.equal(crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),item.sha256,item.path);
@@ -93,6 +93,25 @@ test('guardian names and both formerly uncertain effects use user-confirmed text
   }
 });
 
+test('guardian aid search includes the two workbook disciples in both skill and special views',()=>{
+  const ui=require('../js/other-reference-ui.js');
+  const tables=require('../data/other-reference-tables-c.js').tables;
+  const skills=tables.find(table=>table.id==='guardians-aid-skills');
+  const special=tables.find(table=>table.id==='guardians-aid-special');
+  assert.equal(skills.rows.length,36);
+  assert.equal(special.rows.length,36);
+  for(const [name,skillRow,specialRow] of [
+    ['神张良',['10052','神张良','决胜千里','含光无形：虚无光华对血量较高的两个目标额外造成30%伤害且必然暴击。'],['10052','神张良','守护神援助技能不触发反击、反伤和奇袭技能。开场提升前排弟子攻击值20%的防御和内力。']],
+    ['神伏念',['10053','神伏念','王道之威','使用此技能时附加目标总血量10%的额外伤害，对攻击低于自己的目标造成伤害无视内力。'],['10053','神伏念','守护神援助技能不触发反击、反伤和奇袭技能,对护盾值未消耗完的目标提升30%技能伤害。']]
+  ]){
+    assert.deepEqual(ui.filterRows(skills,name,''),[skillRow]);
+    assert.deepEqual(ui.filterRows(special,name,''),[specialRow]);
+  }
+  const flame=ui.filterRows(skills,'神焰灵姬','')[0];
+  assert.match(flame[3],/目标爆燃（受到的伤害提升10%，且行动前时损失总血量25%的生命）1回合/);
+  assert.doesNotMatch(flame[3],/燃烧/);
+});
+
 test('level bands include overlapping league ranges and spirit names use confirmed text',()=>{
   const ui=require('../js/other-reference-ui.js');
   assert.equal(ui.matchesLevelBand('70–100级','80'),true);
@@ -102,4 +121,46 @@ test('level bands include overlapping league ranges and spirit names use confirm
   assert.equal(ui.matchesLevelBand('合计','30'),false);
   const spirits=require('../data/other-reference-tables-a.js').tables.find(t=>t.id==='spirits-elements');
   assert.equal(spirits.rows.find(r=>r[0]==='金'&&r[1]==='紫')[2],'紫煞蟠龙');
+});
+
+test('training reference queries distinguish guardian strengthening, disciple breakthrough and red evolution stones',()=>{
+  const ui=require('../js/other-reference-ui.js');
+  const tables=require('../data/other-reference-tables-a.js').tables;
+  const guardian=tables.find(t=>t.id==='guardians-strengthening-100');
+  assert.deepEqual(ui.filterRows(guardian,'','红色'),[['红色','100级','126亿','30000','5049']]);
+  assert.deepEqual(ui.filterRows(guardian,'','橙色'),[['橙色','100级','94亿','24000','1027']]);
+  const breakthrough=tables.find(t=>t.id==='disciples-breakthrough-1-10');
+  assert.equal(breakthrough.title,'突破1-10阶');
+  assert.deepEqual(breakthrough.columns,['突破阶段','橙弟子魂魄','累计橙弟子魂魄','神弟子魂魄','累计神弟子魂魄']);
+  assert.deepEqual(breakthrough.rows[0],['0→1阶','35','35','40','40']);
+  assert.deepEqual(ui.filterRows(breakthrough,'9→10阶',''),[['9→10阶','180','890','210','1100']]);
+  assert.equal(tables.find(t=>t.id==='disciples-soul-fruit').title,'突破11-25阶');
+  const highBreakthrough=tables.find(t=>t.id==='disciples-soul-fruit');
+  assert.deepEqual(highBreakthrough.rows[0],['10阶','11阶','5','10']);
+  assert.ok(highBreakthrough.rows.slice(0,-1).every(row=>/^\d+阶$/.test(row[0])&&/^\d+阶$/.test(row[1])));
+  assert.deepEqual(highBreakthrough.rows.at(-1),['合计','—','120','240']);
+  assert.ok(tables.indexOf(breakthrough)<tables.findIndex(t=>t.id==='disciples-soul-fruit'));
+  const evolution=tables.find(t=>t.id==='disciples-evolution-10');
+  assert.deepEqual(evolution.columns,['进化阶段','红将进化石','累计红将进化石']);
+  assert.deepEqual(evolution.rows.at(-1),['＋9→＋10','1800','10000']);
+  assert.deepEqual(evolution.rows.map(r=>Number(r[1])),[400,500,600,700,800,1000,1200,1400,1600,1800]);
+});
+
+test('war pattern and flip references retain star limits, costs and the orange reset rule',()=>{
+  const ui=require('../js/other-reference-ui.js');
+  const tables=require('../data/other-reference-tables-a.js').tables;
+  const pattern=tables.find(t=>t.id==='war-patterns-strengthening');
+  assert.equal(pattern.columns[0],'强化等级');
+  assert.deepEqual(pattern.rows[0],['0→1级','100','100','100']);
+  assert.deepEqual(ui.filterRows(pattern,'14→15级',''),[['14→15级','7100','37550','37550']]);
+  assert.deepEqual(ui.filterRows(pattern,'17→18级',''),[['17→18级','10900','—','66200']]);
+  assert.deepEqual(pattern.rows.at(-1),['合计','—','37550','66200']);
+  const flip=tables.find(t=>t.id==='war-patterns-flip');
+  assert.deepEqual(ui.filterRows(flip,'全翻',''),[['直接全翻','800','800']]);
+  assert.deepEqual(ui.filterRows(flip,'单点',''),[['单点，翻出橙色后重置','25、50、75、100、125、150、175、200','900']]);
+  assert.equal(pattern.section,'war-patterns');
+  assert.equal(flip.section,'war-patterns');
+  assert.equal(pattern.sourcePaths[0],flip.sourcePaths[0]);
+  const sections=ui.directorySections({OTHER_REFERENCE_DATA:require('../data/other-reference-data.js'),REFERENCE_EXPANSION_DATA:require('../data/reference-expansion.js')});
+  assert.deepEqual(sections.slice(-3).map(section=>section.id),['sage','war-patterns','settings']);
 });

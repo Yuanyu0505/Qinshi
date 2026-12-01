@@ -2,12 +2,15 @@
 (function(root,factory){'use strict';var api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.OTHER_REFERENCE_UI=api;})(typeof self!=='undefined'?self:this,function(){
   'use strict';
   var sectionOpeners=new WeakMap();
+  var navigationViews=new WeakMap();
   var NUMBER_FORMAT=(typeof globalThis!=='undefined'&&globalThis.QinshiNumberFormat)||(typeof require==='function'?require('./number-format.js'):null);
   var ORDER_KEY='qinshi_reference_section_order_v1';
   function directorySections(root){
     var sections=root.OTHER_REFERENCE_DATA.sections.slice(),ids=new Set(sections.map(function(s){return s.id;}));
     ((root.REFERENCE_EXPANSION_DATA||{}).sections||[]).forEach(function(section){if(!ids.has(section.id)){sections.push(section);ids.add(section.id);}});
-    return sections.filter(function(s){return s.id!=='settings';}).concat(sections.filter(function(s){return s.id==='settings';}));
+    return sections.filter(function(s){return s.id!=='settings'&&s.id!=='war-patterns';})
+      .concat(sections.filter(function(s){return s.id==='war-patterns';}))
+      .concat(sections.filter(function(s){return s.id==='settings';}));
   }
   function normalizeSectionOrder(sections,saved){
     var ids=sections.map(function(s){return s.id;}),order=[];
@@ -25,6 +28,8 @@
     return next;
   }
   function openSection(root,id){var host=root&&root.document&&root.document.getElementById('partition-other-reference'),open=host&&sectionOpeners.get(host);return open?open(id):false;}
+  function captureView(root){var host=root&&root.document&&root.document.getElementById('partition-other-reference'),view=host&&navigationViews.get(host);return view?view.capture():{};}
+  function restoreView(root,snapshot){var host=root&&root.document&&root.document.getElementById('partition-other-reference'),view=host&&navigationViews.get(host);if(view)view.restore(snapshot);}
   function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function limitedEventsHtml(events){
     function formatted(value){return esc(NUMBER_FORMAT.formatText(value));}
@@ -65,6 +70,10 @@
       {id:'elements-stones',section:'elements',title:'五极石',columns:['名称','品质','金','木','水','火','土','总计'],rows:d.elements.filter(function(r){return r.kind==='五极石';}).map(function(r){return [r.name,r.quality,r['金'],r['木'],r['水'],r['火'],r['土'],r['总计']].map(String);}),sourcePaths:[source],verification:'visually-transcribed',note:'初级与中级均为每行1350，高级4050；按来源原值保留。'},
       {id:'cards-album',section:'cards',title:'传说卡册 · 已确认属性',columns:['范围','生命','攻击','防御','内力','护盾','三级迷珏消耗'],rows:[['单册','320,000','40,000','40,000','20,000','180,000','75个'],['三册合计','960,000','120,000','120,000','60,000','540,000','225个']],sourcePaths:d.guides[4].sourcePaths,verification:'user-confirmed',note:'三册总防御已按用户确认修订为12万。原图写6万，原图保留不改；此项不再待核对。'}];
     ['OTHER_REFERENCE_TABLES_A','OTHER_REFERENCE_TABLES_B','OTHER_REFERENCE_TABLES_C'].forEach(function(key){if(root[key])tables=tables.concat(root[key].tables);});
+    if(root.WORKBOOK_COMPLETION_DATA){
+      tables.push({id:'cards-workbook',section:'cards',title:'卡册资料',columns:[],rows:[],sourcePaths:[]});
+      tables.push({id:'origins-encounters',section:'origins',title:'奇遇',columns:['弟子','可获得来源'],rows:root.WORKBOOK_COMPLETION_DATA.encounters.map(function(r){return [r.name,'奇遇'];}),sourcePaths:[]});
+    }
     var origins=tables.filter(function(t){return t.section==='origins';});
     if(origins.length){
       var originKeys=new Set(),originRows=[];
@@ -84,8 +93,14 @@
   function cleanSourceLabel(value){return String(value==null?'':value).replace(/[（(](?:原图|补图)\s*\d+[^）)]*[）)]/g,'').trim();}
   function titleFor(table){var title=table.id==='elements-cost'?'气蕴需求数量对照':table.id==='elements-stones'?'五极石五行数量对照':table.id==='cards-substats-ratio'?'副属性比例':table.title;return cleanSourceLabel(title).replace(/原图/g,'');}
   function isMapping(table){return Boolean(table&&table.section==='elements'&&/mappings$/.test(table.id));}
+  function formatReferenceValue(column,value){return column==='神将编号'?String(value==null?'':value).replace(/,/g,''):NUMBER_FORMAT.formatText(value);}
   function cellHtml(table,column,value){
-    value=NUMBER_FORMAT.formatText(value);
+    if(table.section==='origins'&&column==='弟子')return '<button type="button" class="wb-name-link" data-ref-origin-name="'+esc(value)+'">'+esc(value)+'</button>';
+    value=formatReferenceValue(column,value);
+    if(['disciples-evolution-10','disciples-breakthrough-1-10','war-patterns-strengthening'].includes(table.id)&&column===table.columns[0]&&String(value).includes('→')){
+      var stages=String(value).split('→');
+      return '<span class="ref-stage-range"><span>'+esc(stages[0])+'</span><span class="ref-stage-arrow"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 10h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ref-visually-hidden">→</span></span><span>'+esc(stages[1])+'</span></span>';
+    }
     if(table.id==='spirits-fates'&&column==='单橙色器灵总属性'){var number=String(value).match(/^\d+(?:,\d{4})*(?:\.\d+)?/);return number?'<span class="ref-spirit-total-number">'+esc(number[0])+'</span>'+esc(String(value).slice(number[0].length)):esc(value);}
     if(table.id==='spirits-elements'&&column==='器灵名称'){
       var quality=table.spiritQualities&&table.spiritQualities[value],color={'蓝':'blue','紫':'purple','橙':'orange'}[quality];
@@ -117,11 +132,11 @@
   function groupFor(table){
     var id=table.id;
     if(table.section==='elements')return /^elements-(cost|stones)$/.test(id)?'气蕴数量与五极石':/mappings$/.test(id)?'金／木／水／火／土抵抗组合':'';
-    if(table.section==='guardians')return /materials$/.test(id)?'进阶材料':/aid-/.test(id)?'援助弟子':'守护神技能';
+    if(table.section==='guardians')return id==='guardians-strengthening-100'?'强化材料':/materials$/.test(id)?'进阶材料':/aid-/.test(id)?'援助弟子':'守护神技能';
     if(table.section==='origins')return id==='origins-all'?'按弟子查询':'按来源查询';
     if(table.section==='speed')return id.includes('paid')?'氪佬版':'平民版';
     if(table.section==='spirits')return id==='spirits-elements'?'五行器灵':id==='spirits-fates'?'命格属性':'搭配建议';
-    if(table.section==='disciples')return id==='disciples-skill-evolution'?'技能进化材料':'神魄与神果材料';
+    if(table.section==='disciples')return id==='disciples-skill-evolution'?'技能进化材料':id==='disciples-evolution-10'?'弟子进化材料':'弟子突破';
     return '';
   }
   function columnMenu(list,selected){
@@ -138,8 +153,13 @@
     var directoryQuery='',sorting=false,sortSelection='',orderError='',savedOrder=null;
     try{savedOrder=JSON.parse(root.localStorage.getItem(ORDER_KEY));}catch(error){/* A directory preference never blocks access to settings. */}
     var sectionOrder=normalizeSectionOrder(data.sections,savedOrder);
-    function state(){if(!states[sectionId])states[sectionId]={query:'',table:sectionId==='cards'?'cards-substats-10':sectionId==='guardians'?'guardians-red-materials':'',quality:'',attribute:'',view:sectionId==='cards'?'table':'auto',sort:sectionId==='speed'?'pvp':'source',band:'',scroll:0,perTable:{}};return states[sectionId];}
-    function sourceButtons(paths){return '<div class="ref-sources">'+paths.map(function(p,i){return '<button type="button" class="seg" data-ref-image="'+esc(p)+'">'+(['guardians','spirits'].includes(sectionId)?'查看图片':'查看原图')+(paths.length>1?' '+(i+1):'')+'</button>';}).join('')+'</div>';}
+    function state(){if(!states[sectionId])states[sectionId]={query:'',table:sectionId==='cards'?'cards-substats-10':sectionId==='guardians'?'guardians-red-materials':'',quality:'',attribute:'',view:['cards','war-patterns'].includes(sectionId)?'table':'auto',sort:sectionId==='speed'?'pvp':'source',band:'',scroll:0,perTable:{}};return states[sectionId];}
+    function sourceButtons(paths){return '<div class="ref-sources">'+paths.map(function(p,i){return '<button type="button" class="seg" data-ref-image="'+esc(p)+'">'+(['guardians','spirits'].includes(sectionId)?'查看图片':'查看原图')+(paths.length>1?' '+(i+1):'')+'</button>';}).join('')+(sectionId==='origins'&&currentTable().id==='origins-all'&&state().view==='auto'?'<button type="button" class="seg" data-ref-origin-toggle aria-expanded="false">一键展开</button>':'')+'</div>';}
+    function updateOriginToggle(){
+      var button=body.querySelector('[data-ref-origin-toggle]');if(!button)return;
+      var cards=Array.from(body.querySelectorAll('[data-ref-origin]')),expanded=cards.length>0&&cards.every(function(card){return card.open;});
+      button.textContent=expanded?'一键收起':'一键展开';button.setAttribute('aria-expanded',String(expanded));button.disabled=!cards.length;
+    }
     var viewer=root.document.createElement('dialog');viewer.className='ref-viewer';viewer.setAttribute('aria-label','图片查看器');
     viewer.innerHTML='<header><div class="ref-viewer-tools"><button type="button" class="seg" data-ref-zoom="out" aria-label="缩小图片">−</button><output aria-live="polite">100%</output><button type="button" class="seg" data-ref-zoom="in" aria-label="放大图片">＋</button><button type="button" class="seg" data-ref-zoom="reset">适应宽度</button><button type="button" class="seg" data-ref-close>关闭</button></div></header><p class="ref-image-status" role="status"></p><button type="button" class="seg" data-ref-retry hidden>重新加载图片</button><div class="ref-image-stage" tabindex="0" aria-label="图片滚动区域"><img alt="资料图片" draggable="false"></div>';
     var body=root.document.createElement('div');host.append(body,viewer);
@@ -219,9 +239,10 @@
       if(sectionId==='speed')return /components/.test(id)?'搜索速度加成项目或原图说明':'搜索神将名、编号或速度数值';
       if(sectionId==='levels')return id==='levels-leagues'?'搜索联赛、服务器类别或等级区间':'搜索开放功能、等级或前置条件';
       if(sectionId==='spirits')return id==='spirits-combinations'?'搜索命格名称或搭配内容':id==='spirits-fates'?'搜索命格、加成属性或剑／盾位弟子':'搜索器灵名、五行、品质或基础属性';
-      if(sectionId==='disciples')return id==='disciples-soul-fruit'?'搜索弟子阶数或神魄、神果需求数量':'搜索技能进化等级或内力丹、进化石需求数量';
+      if(sectionId==='disciples')return id==='disciples-soul-fruit'?'搜索弟子阶数或神魄、神果需求数量':id==='disciples-breakthrough-1-10'?'搜索突破阶段或橙弟子、神弟子魂魄数量，如：9→10阶':id==='disciples-evolution-10'?'搜索进化阶段或红将进化石数量，如：10000':'搜索技能进化等级或内力丹、进化石需求数量';
       if(sectionId==='elements')return /mappings/.test(id)?'搜索五行词条、属性或气蕴组合':/gains/.test(id)?'搜索品质、进度或五行加成数值':'搜索五行培养项目或消耗说明';
-      if(sectionId==='guardians')return /materials/.test(id)?'搜索守护神阶数或碎片、残卷、印记数量':/aid/.test(id)?'搜索援助神将、编号或技能效果':'搜索守护神名、阶数或技能效果';
+      if(sectionId==='guardians')return id==='guardians-strengthening-100'?'搜索品质或银币、仙书、灵璧石数量，如：红色 / 5049':/materials/.test(id)?'搜索守护神阶数或碎片、残卷、印记数量':/aid/.test(id)?'搜索援助神将、编号或技能效果':'搜索守护神名、阶数或技能效果';
+      if(sectionId==='war-patterns')return id==='war-patterns-flip'?'搜索全翻、单点或元宝数量，如：800 / 900':'搜索强化等级或强化石数量，如：14→15级 / 37550';
       return '搜索'+(table?table.columns.slice(0,3).join('、'):'当前资料内容');
     }
     function controls(){
@@ -231,6 +252,10 @@
       if(sectionId==='limited-events'){body.innerHTML=limitedEventsHtml(data.limitedEvents);return;}
       var s=state(),section=data.sections.find(function(x){return x.id===sectionId;}),list=sectionTables(),table=currentTable();
       if(table)s.table=table.id;
+      if(table&&table.id==='cards-workbook'){
+        body.innerHTML='<section class="panel ref-section" data-ref-kind="cards"><header class="ref-heading"><h2 tabindex="-1">诸子卡</h2><button type="button" class="seg" data-ref-home>返回目录</button></header>'+columnMenu(list,s.table)+'<div data-wb-albums-host></div></section>';
+        root.WORKBOOK_REFERENCE_UI.mount(root,body.querySelector('[data-wb-albums-host]'),'albums');return;
+      }
       var cards=sectionId==='cards';
       body.innerHTML='<section class="panel ref-section"'+(cards?' data-ref-kind="cards"':sectionId==='speed'?' data-ref-kind="speed"':'')+'><header class="ref-heading"><h2 tabindex="-1">'+esc(section.name)+'</h2><button type="button" class="seg" data-ref-home>返回目录</button></header><div class="ref-controls"><label>'+(cards?'查找属性':'查找资料')+'<input type="search" data-ref-search placeholder="'+esc(searchHint(table))+'" value="'+esc(s.query)+'"></label>'+columnMenu(list,s.table)+(sectionId==='elements'?'<label data-ref-attribute-label hidden>属性<select data-ref-attribute><option value="">全部属性</option></select></label>':'<label data-ref-quality-label hidden>品质<select data-ref-quality><option value="">全部品质</option></select></label>')+'<label'+(sectionId==='levels'?'':' hidden')+'>等级区间<select data-ref-band><option value="">全部等级</option>'+Array.from({length:10},function(_,i){return '<option value="'+(i*10)+'">'+(i*10)+'–'+(i===9?100:i*10+9)+'级</option>';}).join('')+'</select></label><label>展示方式<select data-ref-view></select></label><label data-ref-sort-label'+(sectionId==='speed'?'':' hidden')+'>浏览排序<select data-ref-sort><option value="panel">面板速度降序</option><option value="pvp">PVP速度降序</option></select></label><button class="seg" type="button" data-ref-clear>清除筛选</button></div><div data-ref-results aria-live="polite"></div></section>';
       body.querySelector('.ref-section').dataset.refKind=sectionId;
@@ -244,6 +269,10 @@
       var league=table&&table.id==='levels-leagues';
       if(league&&s.view==='table'){s.view='auto';selected='auto';}
       var choices=(recommended?[['auto','推荐视图']]:[]).concat(league?[]:[['table','原始对照表']]).concat([['cards','逐项卡片']]);
+      if(table&&table.id==='origins-all'){
+        if(s.view==='cards')s.view='auto';
+        selected=s.view;choices=[['auto','逐项卡片'],['table','原始对照表']];
+      }
       var html=choices.map(function(choice){return '<option value="'+choice[0]+'"'+(choice[0]===selected?' selected':'')+'>'+choice[1]+'</option>';}).join('');
       if(select.innerHTML!==html)select.innerHTML=html;
       select.value=selected;
@@ -251,7 +280,7 @@
     function fillQuality(){var table=currentTable(),s=state(),select=body.querySelector('[data-ref-quality]'),label=body.querySelector('[data-ref-quality-label]'),index=table?table.columns.indexOf('品质'):-1;
       if(select){label.hidden=index<0;var values=index<0?[]:Array.from(new Set(table.rows.map(function(row){return row[index];})));select.innerHTML='<option value="">全部品质</option>'+values.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>';}).join('');if(!values.includes(s.quality))s.quality='';select.value=s.quality;}
       var attribute=body.querySelector('[data-ref-attribute]');if(attribute){var attrs=isMapping(table)?Array.from(new Set(table.rows.map(function(row){return row[1];}))):[];body.querySelector('[data-ref-attribute-label]').hidden=!attrs.length;attribute.innerHTML='<option value="">全部属性</option>'+attrs.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>';}).join('');if(!attrs.includes(s.attribute))s.attribute='';attribute.value=s.attribute;}
-      var level=body.querySelector('[data-ref-level-search]');if(level){var levels=Array.from(new Set(table.rows.flatMap(function(row){return row.slice(0,2);}).filter(function(v){return /^\d+级$/.test(v);})));level.innerHTML='<option value="">全部等级</option>'+levels.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>';}).join('');level.value=levels.includes(s.query)?s.query:'';}
+      var level=body.querySelector('[data-ref-level-search]');if(level){var levels=Array.from(new Set(table.rows.flatMap(function(row){return row.slice(0,2);}).filter(function(v){return /^\d+(?:级|阶)$/.test(v);})));level.innerHTML='<option value="">全部等级</option>'+levels.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>';}).join('');level.value=levels.includes(s.query)?s.query:'';}
     }
     function renderTable(table,rows){
       if(table.id==='spirits-elements'){
@@ -281,10 +310,10 @@
       }
       if(table.id==='origins-all'&&s.view==='auto'){
         var groups=new Map();rows.forEach(function(row){if(!groups.has(row[0]))groups.set(row[0],[]);groups.get(row[0]).push(row);});
-        return '<div class="ref-origins">'+Array.from(groups.entries()).map(function(entry){return '<details data-ref-origin><summary><strong>'+esc(entry[0])+'</strong><span>'+entry[1].length+'项来源</span></summary><ol>'+entry[1].map(function(row){return '<li data-ref-origin-record>'+esc(row[1])+'</li>';}).join('')+'</ol></details>';}).join('')+'</div>';
+        return '<div class="ref-origins">'+Array.from(groups.entries()).map(function(entry){return '<details data-ref-origin="'+esc(entry[0])+'"><summary><strong>'+cellHtml(table,'弟子',entry[0])+'</strong><span>'+entry[1].length+'项来源</span></summary><ol>'+entry[1].map(function(row){return '<li data-ref-origin-record>'+esc(row[1])+'</li>';}).join('')+'</ol></details>';}).join('')+'</div>';
       }
       if((sectionId==='levels'||sectionId==='disciples')&&s.view==='auto'&&host.getBoundingClientRect().width<760){
-        return '<ol class="ref-timeline">'+rows.map(function(row){return '<li><strong>'+esc(row[0])+'</strong><dl>'+table.columns.slice(1).map(function(c,i){return '<div><dt>'+esc(c)+'</dt><dd>'+esc(row[i+1])+'</dd></div>';}).join('')+'</dl></li>';}).join('')+'</ol>';
+        return '<ol class="ref-timeline">'+rows.map(function(row){return '<li><strong>'+cellHtml(table,table.columns[0],row[0])+'</strong><dl>'+table.columns.slice(1).map(function(c,i){return '<div><dt>'+esc(c)+'</dt><dd>'+esc(row[i+1])+'</dd></div>';}).join('')+'</dl></li>';}).join('')+'</ol>';
       }
       if(sectionId==='guardians'&&s.view==='auto'&&host.getBoundingClientRect().width<760&&/aid-|base-skills/.test(table.id)){
         var nameIndex=Math.max(0,table.columns.indexOf('神将名称'));
@@ -295,16 +324,18 @@
         if(s.view==='auto'&&host.getBoundingClientRect().width<760)return '<div class="ref-speed-cards"><div class="ref-speed-head"><span>原图名次／名称</span><span>面板</span><span>PVP</span></div>'+rows.map(function(row){return '<details class="ref-speed-row"><summary><span><small class="ref-speed-rank">原图第'+esc(row[0])+'名</small><strong>'+esc(row[name])+'</strong></span><b>'+esc(NUMBER_FORMAT.formatText(row[panel]))+'</b><b class="ref-speed-pvp">'+esc(NUMBER_FORMAT.formatText(row[pvp]))+'</b></summary><div class="ref-detail-body"><dl>'+table.columns.map(function(c,i){return '<div><dt>'+esc(c)+'</dt><dd>'+cellHtml(table,c,row[i])+'</dd></div>';}).join('')+'</dl></div></details>';}).join('')+'</div>';
         table=Object.assign({},table,{columns:order.map(function(i){return table.columns[i];})});rows=rows.map(function(row){return order.map(function(i){return row[i];});});
       }
-      if(s.view==='cards')return '<div class="ref-card-grid" style="--ref-card-fields:'+Math.max(1,table.columns.length-1)+';--ref-card-rows:'+Math.max(2,table.columns.length)+'">'+rows.map(function(row){return '<article class="ref-row-card"><h3>'+esc(row[0])+'</h3><dl>'+table.columns.slice(1).map(function(c,i){return '<div><dt>'+esc(columnLabel(table,c))+'</dt><dd>'+cellHtml(table,c,row[i+1])+'</dd></div>';}).join('')+'</dl></article>';}).join('')+'</div>';
+      if(s.view==='cards')return '<div class="ref-card-grid" style="--ref-card-fields:'+Math.max(1,table.columns.length-1)+';--ref-card-rows:'+Math.max(2,table.columns.length)+'">'+rows.map(function(row){return '<article class="ref-row-card"><h3>'+cellHtml(table,table.columns[0],row[0])+'</h3><dl>'+table.columns.slice(1).map(function(c,i){return '<div><dt>'+esc(columnLabel(table,c))+'</dt><dd>'+cellHtml(table,c,row[i+1])+'</dd></div>';}).join('')+'</dl></article>';}).join('')+'</div>';
       var widths=table.section==='guardians'?(/materials$/.test(table.id)?[22,26,26,26]:table.id==='guardians-base-skills'?[12,9,10,12,57]:table.id==='guardians-aid-skills'?[10,14,16,60]:table.id==='guardians-aid-special'?[10,15,75]:[14,12,74]):table.section==='origins'?[24,76]:table.section==='elements'?(/^elements-(cost|stones)$/.test(table.id)?[24,10,11,11,11,11,11,11]:isMapping(table)?[20,12,68]:table.id==='elements-qiyun-gains'?[12,12,19,19,19,19]:table.id==='elements-stone-gains'?[20,20,30,30]:table.id==='elements-progression'?[26,74]:[]):[];
       if(table.section==='levels')widths=table.id==='levels-features'?[13,37,50]:[24,52,24];
       if(table.section==='spirits')widths=table.id==='spirits-elements'?[10,24,16,50]:table.id==='spirits-fates'?[8,18,18,24,16,16]:[20,20,20,20,20];
       if(table.section==='disciples')widths=table.id==='disciples-skill-evolution'?[18,18,22,22,20]:[22,22,28,28];
+      var trainingWidths={'guardians-strengthening-100':[16,20,24,20,20],'disciples-breakthrough-1-10':[20,20,20,20,20],'disciples-evolution-10':[30,35,35],'war-patterns-strengthening':[22,24,27,27],'war-patterns-flip':[28,48,24]};
+      if(trainingWidths[table.id])widths=trainingWidths[table.id];
       var colgroup=widths.length?'<colgroup>'+widths.map(function(width){return '<col style="width:'+width+'%">';}).join('')+'</colgroup>':'';
-      return '<div class="ref-table-scroll" tabindex="0" role="region" aria-label="'+esc(titleFor(table))+'对照表"><table data-ref-table-id="'+esc(table.id)+'" class="ref-table'+(table.section==='cards'?' ref-card-stats':'')+(isMapping(table)?' ref-element-mappings':'')+(table.section==='origins'?' ref-origin-table':'')+(table.section==='treasure'?' ref-treasure-table':'')+'"><caption class="ref-visually-hidden">'+esc(titleFor(table))+'</caption>'+colgroup+'<thead><tr>'+table.columns.map(function(c){return '<th scope="col">'+esc(columnLabel(table,c))+'</th>';}).join('')+'</tr></thead><tbody>'+rows.map(function(row){return '<tr>'+row.map(function(v,i){var quality=table.columns[i]==='品质'&&/^[蓝紫橙红]$/.test(v);return i===0&&table.id!=='spirits-combinations'?'<th scope="row">'+esc(v)+'</th>':'<td'+(String(v).length>20?' class="ref-long-text"':'')+'>'+(quality?'<span class="ref-quality ref-quality-'+({'蓝':'blue','紫':'purple','橙':'orange','红':'red'}[v])+'">'+esc(v)+'</span>':cellHtml(table,table.columns[i],v))+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>';
+      return '<div class="ref-table-scroll" tabindex="0" role="region" aria-label="'+esc(titleFor(table))+'对照表"><table data-ref-table-id="'+esc(table.id)+'" class="ref-table'+(table.section==='cards'?' ref-card-stats':'')+(isMapping(table)?' ref-element-mappings':'')+(table.section==='origins'?' ref-origin-table':'')+(table.section==='treasure'?' ref-treasure-table':'')+'"><caption class="ref-visually-hidden">'+esc(titleFor(table))+'</caption>'+colgroup+'<thead><tr>'+table.columns.map(function(c){return '<th scope="col">'+esc(columnLabel(table,c))+'</th>';}).join('')+'</tr></thead><tbody>'+rows.map(function(row){return '<tr>'+row.map(function(v,i){var quality=table.columns[i]==='品质'&&/^[蓝紫橙红]$/.test(v);return i===0&&table.id!=='spirits-combinations'?'<th scope="row">'+cellHtml(table,table.columns[i],v)+'</th>':'<td'+(String(v).length>20?' class="ref-long-text"':'')+'>'+(quality?'<span class="ref-quality ref-quality-'+({'蓝':'blue','紫':'purple','橙':'orange','红':'red'}[v])+'">'+esc(v)+'</span>':cellHtml(table,table.columns[i],v))+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>';
     }
     function results(){
-      if(sectionId==='six-halls'||sectionId==='limited-events'||root.REFERENCE_EXPANSION_UI&&root.REFERENCE_EXPANSION_UI.hasSection(sectionId))return;
+      if(sectionId==='six-halls'||sectionId==='limited-events'||currentTable()&&currentTable().id==='cards-workbook'||root.REFERENCE_EXPANSION_UI&&root.REFERENCE_EXPANSION_UI.hasSection(sectionId))return;
       var table=displayTable(currentTable()),s=state(),html='';
       updateViewOptions(table);
       if(table){
@@ -320,12 +351,14 @@
         html+='<section class="ref-guides"><h3>红卡攻略</h3><details class="ref-guide-library"><summary>查看攻略章节</summary>'+data.guides.map(function(g){return '<details data-ref-guide="'+esc(g.id)+'"><summary>'+esc(g.title)+'</summary><div class="ref-guide-text">'+esc(guideText(g,data.cardAlbum))+'</div>'+sourceButtons(g.sourcePaths||[])+'</details>';}).join('')+'</details></section>';
       }
       body.querySelector('[data-ref-results]').innerHTML=html;
+      updateOriginToggle();
     }
     function closeColumnMenu(focus){var menu=body.querySelector('.ref-column-menu');if(menu&&menu.open){menu.open=false;if(focus)menu.querySelector('summary').focus({preventScroll:true});}}
     function switchTable(id){
-      var s=state();if(!sectionTables().some(function(t){return t.id===id;}))return;
+      var s=state(),previous=s.table;if(!sectionTables().some(function(t){return t.id===id;}))return;
       s.perTable[s.table]={query:s.query,quality:s.quality,attribute:s.attribute,view:s.view,sort:s.sort,band:s.band};s.table=id;
-      Object.assign(s,s.perTable[id]||{query:'',quality:'',attribute:'',view:sectionId==='cards'?'table':'auto',sort:sectionId==='speed'?'pvp':'source',band:''});
+      Object.assign(s,s.perTable[id]||{query:'',quality:'',attribute:'',view:['cards','war-patterns'].includes(sectionId)?'table':'auto',sort:sectionId==='speed'?'pvp':'source',band:''});
+      if(id==='cards-workbook'||previous==='cards-workbook'){controls();return;}
       body.querySelector('[data-ref-band]').value=s.band;body.querySelector('[data-ref-search]').value=s.query;body.querySelector('[data-ref-sort]').value=s.sort;
       body.querySelector('[data-ref-search]').placeholder=searchHint(currentTable());
       body.querySelector('[data-ref-column-title]').textContent=titleFor(currentTable());
@@ -336,7 +369,12 @@
     body.addEventListener('focusout',function(e){var menu=body.querySelector('.ref-column-menu');if(menu&&menu.contains(e.target)&&e.relatedTarget&&!menu.contains(e.relatedTarget))closeColumnMenu(false);});
     body.addEventListener('keydown',function(e){if(e.key==='Escape'&&e.target.closest('.ref-column-menu')){e.preventDefault();closeColumnMenu(true);}else if(e.key==='Escape'&&!sectionId&&sorting&&sortSelection){var id=sortSelection;sortSelection='';directoryResults();var button=Array.from(body.querySelectorAll('[data-ref-section]')).find(function(node){return node.dataset.refSection===id;});if(button)button.focus({preventScroll:true});}});
     body.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
-      if(b.dataset.refSection){
+      if(b.hasAttribute('data-ref-origin-name')){e.preventDefault();root.document.dispatchEvent(new root.CustomEvent('qinshi:origin-atlas',{detail:{name:b.dataset.refOriginName}}));}
+      else if(b.hasAttribute('data-ref-origin-toggle')){
+        var cards=Array.from(body.querySelectorAll('[data-ref-origin]')),expand=cards.some(function(card){return !card.open;});
+        cards.forEach(function(card){card.open=expand;});updateOriginToggle();
+      }
+      else if(b.dataset.refSection){
         if(!sorting){openSection(root,b.dataset.refSection);return;}
         var id=b.dataset.refSection;
         if(sortSelection&&sortSelection!==id){sectionOrder=swapSectionOrder(sectionOrder,sortSelection,id);sortSelection='';saveOrder();}
@@ -351,6 +389,7 @@
       else if(b.hasAttribute('data-ref-six-halls-retry'))showSixHalls();
       else if(b.hasAttribute('data-ref-clear')){var s=state();s.query='';s.quality='';s.attribute='';s.band='';body.querySelector('[data-ref-band]').value='';body.querySelector('[data-ref-search]').value='';var quality=body.querySelector('[data-ref-quality]'),attribute=body.querySelector('[data-ref-attribute]');if(quality)quality.value='';if(attribute)attribute.value='';var level=body.querySelector('[data-ref-level-search]');if(level)level.value='';results();}
     });
+    body.addEventListener('toggle',function(e){if(e.target.hasAttribute('data-ref-origin'))updateOriginToggle();},true);
     body.addEventListener('input',function(e){if(e.target.hasAttribute('data-ref-directory-search')){directoryQuery=e.target.value;if(!e.isComposing)directoryResults();}else if(e.target.hasAttribute('data-ref-search')){state().query=e.target.value;var level=body.querySelector('[data-ref-level-search]');if(level)level.value=e.target.value;if(!e.isComposing)results();}});
     body.addEventListener('compositionend',function(e){if(e.target.hasAttribute('data-ref-directory-search')){directoryQuery=e.target.value;directoryResults();}else if(e.target.hasAttribute('data-ref-search')){state().query=e.target.value;results();}});
     body.addEventListener('change',function(e){if(e.target.hasAttribute('data-ref-search')||!e.target.matches('select'))return;var s=state();if(e.target.hasAttribute('data-ref-band'))s.band=e.target.value;if(e.target.hasAttribute('data-ref-quality'))s.quality=e.target.value;if(e.target.hasAttribute('data-ref-attribute'))s.attribute=e.target.value;if(e.target.hasAttribute('data-ref-view'))s.view=e.target.value;if(e.target.hasAttribute('data-ref-sort'))s.sort=e.target.value;if(e.target.hasAttribute('data-ref-level-search')){s.query=e.target.value;body.querySelector('[data-ref-search]').value=s.query;}results();});
@@ -373,9 +412,31 @@
       sectionId=id;controls();root.scrollTo({top:state().scroll||0,behavior:'instant'});
       var title=body.querySelector('h2');if(title)title.focus({preventScroll:true});return true;
     });
+    navigationViews.set(host,{
+      capture:function(){
+        if(sectionId!=='origins')return {};
+        var s=state(),active=root.document.activeElement;
+        return {section:sectionId,table:s.table,query:s.query,quality:s.quality,attribute:s.attribute,view:s.view,sort:s.sort,band:s.band,
+          expanded:Array.from(body.querySelectorAll('[data-ref-origin][open]')).map(function(card){return card.dataset.refOrigin;}),
+          scrollLeft:(body.querySelector('.ref-table-scroll')||{}).scrollLeft||0,
+          focusedName:active&&active.dataset?active.dataset.refOriginName||'':''};
+      },
+      restore:function(snapshot){
+        if(!snapshot||snapshot.section!=='origins')return;
+        sectionId='origins';var s=state();
+        ['table','query','quality','attribute','view','sort','band'].forEach(function(key){if(snapshot[key]!==undefined)s[key]=snapshot[key];});
+        controls();
+        var expanded=new Set(snapshot.expanded||[]);
+        body.querySelectorAll('[data-ref-origin]').forEach(function(card){card.open=expanded.has(card.dataset.refOrigin);});
+        updateOriginToggle();
+        var scroll=body.querySelector('.ref-table-scroll');if(scroll)scroll.scrollLeft=Number(snapshot.scrollLeft)||0;
+        var focus=Array.from(body.querySelectorAll('[data-ref-origin-name]')).find(function(button){return button.dataset.refOriginName===snapshot.focusedName;});
+        if(focus)focus.focus({preventScroll:true});
+      }
+    });
     home();
     var narrow=host.getBoundingClientRect().width<760,resizePending=false;
     if(root.ResizeObserver)new root.ResizeObserver(function(){var next=host.getBoundingClientRect().width<760;if(next===narrow||host.hidden)return;narrow=next;if(!sectionId||resizePending)return;resizePending=true;root.requestAnimationFrame(function(){resizePending=false;if(sectionId&&!host.hidden)results();});}).observe(host);
   }
-  return {init:init,openSection:openSection,directorySections:directorySections,normalizeSectionOrder:normalizeSectionOrder,swapSectionOrder:swapSectionOrder,filterSections:filterSections,filterRows:filterRows,tablesFor:tablesFor,matchesLevelBand:matchesLevelBand,guideText:guideText,hasRecommendedView:hasRecommendedView};
+  return {init:init,openSection:openSection,captureView:captureView,restoreView:restoreView,directorySections:directorySections,normalizeSectionOrder:normalizeSectionOrder,swapSectionOrder:swapSectionOrder,filterSections:filterSections,filterRows:filterRows,tablesFor:tablesFor,matchesLevelBand:matchesLevelBand,guideText:guideText,hasRecommendedView:hasRecommendedView,formatReferenceValue:formatReferenceValue};
 });

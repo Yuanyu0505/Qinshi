@@ -622,6 +622,7 @@ header.top {
 .forging-equipment-link:hover { filter: brightness(1.1); box-shadow: 0 0 8px rgba(212, 175, 55, .4); }
 .forging-equipment-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .forge-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--bg2); }
+#forge-results:not([hidden]):not(:empty) + .summary-card { margin-top: 28px; }
 .forge-h-table { width: 100%; min-width: 1120px; border-collapse: collapse; }
 .forge-h-table thead th {
   position: sticky;
@@ -3696,6 +3697,8 @@ tbody tr:hover { background-color: rgba(217, 173, 60, .06); }
 }
 .zhulu-filter-row { align-items: center; }
 .zhulu-filter-row .segs { min-width: 0; }
+#zhulu-tier-filter { flex: 1; }
+#zhulu-season-clear { margin-inline-start: auto; white-space: nowrap; }
 .zhulu-progress-panel { padding: 0; overflow: hidden; }
 .zhulu-progress-table-wrap { width: 100%; overflow: visible; }
 .zhulu-progress-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
@@ -3869,7 +3872,7 @@ tbody tr:hover { background-color: rgba(217, 173, 60, .06); }
   .zhulu-season-primary-filters { grid-template-columns: 1fr 1fr; gap: 9px; }
   .zhulu-filter-row { display: grid; grid-template-columns: 1fr; gap: 7px; }
   .zhulu-filter-row .segs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-  #zhulu-tier-filter { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #zhulu-tier-filter { grid-template-columns: repeat(3, minmax(0, 1fr)) max-content; }
   .zhulu-filter-row .seg { min-width: 0; padding: 7px 2px; font-size: 12px; }
   .zhulu-season-card { padding: 11px; }
   .zhulu-season-card-head h3 { font-size: 17px; }
@@ -5869,6 +5872,18 @@ tbody tr:hover {
 }
 #partition-forging .summary-table tr > :last-child { min-width: 120px; font-weight: 700; }
 #partition-forging .summary-table .mat-line { white-space: nowrap; }
+/* Compact only the orange material overview; equipment query tables retain
+   their original horizontal layout and equipment-label geometry. */
+@media (min-width: 768px) {
+  #partition-forging #forge-query .forging-summary-table-wrap { width: 100%; max-width: 100%; box-sizing: border-box; scrollbar-gutter: auto; }
+  #partition-forging #forge-query table.summary-table { width: 100%; min-width: 0; table-layout: fixed; }
+  #partition-forging #forge-query .summary-table th,
+  #partition-forging #forge-query .summary-table td { min-width: 0; padding: 7px 3px; white-space: normal; overflow-wrap: anywhere; line-height: 1.45; }
+  #partition-forging #forge-query .summary-table tr > :first-child { width: 7%; min-width: 0; }
+  #partition-forging #forge-query .summary-table tr > :last-child { width: 12%; min-width: 0; }
+  #partition-forging #forge-query .summary-table thead th:nth-last-child(2) { width: 7em; white-space: nowrap; overflow-wrap: normal; }
+  #partition-forging #forge-query .summary-table .mat-line { white-space: normal; overflow-wrap: anywhere; }
+}
 #partition-forging .forge-h-table { border-collapse: separate; border-spacing: 0; }
 #partition-forging .forge-h-table tr > :first-child {
   position: sticky;
@@ -6246,6 +6261,59 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:16p
   #partition-wooden-man-alley .wooden-table-wrap td { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border: 0; text-align: right; }
   #partition-wooden-man-alley .wooden-table-label { display: inline; color: var(--muted); text-align: justify; }
 }
+
+/* Unframed subsection switches share the inscription switch dimensions.
+   Keep this list explicit: framed filters, action buttons and flowchart
+   controls must not inherit navigation sizing. */
+#app :is(.forbidden-modules, #tactics-modes, #zhulu-tabs,
+         #machine-beast-modes, #machine-calculator-modes, #battle-pouch-modes,
+         #wooden-man-modes, .formation-view-tabs, .realm-modes,
+         .six-halls-modes, .settings-section-nav, .ins-ref-tabs) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+#app :is(#inscription-modes, .forbidden-modules, #tactics-modes, #zhulu-tabs,
+         #machine-beast-modes, #machine-calculator-modes, #battle-pouch-modes,
+         #wooden-man-modes, .formation-view-tabs, .realm-modes,
+         .six-halls-modes, .settings-section-nav, .ins-ref-tabs)
+     > :is(.seg, .settings-section-tab) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  height: 48px;
+  min-height: 48px;
+  padding: 12px 18px;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.55;
+  white-space: nowrap;
+  border-radius: var(--qin-radius-control, 4px);
+  border-color: var(--qin-line, #3a3125);
+  color: var(--qin-color-text, #e8e0cf);
+  background: linear-gradient(180deg, rgba(255,243,207,.028), rgba(0,0,0,.14)), rgba(17,13,9,.88);
+  box-shadow: inset 0 1px 0 rgba(255,243,207,.025);
+}
+#app :is(#inscription-modes, .forbidden-modules, #tactics-modes, #zhulu-tabs,
+         #machine-beast-modes, #machine-calculator-modes, #battle-pouch-modes,
+         #wooden-man-modes, .formation-view-tabs, .realm-modes,
+         .six-halls-modes, .settings-section-nav, .ins-ref-tabs)
+     > :is(.seg, .settings-section-tab):is(.active, [aria-current="page"], [aria-selected="true"]) {
+  color: #fff9eb;
+  border-color: #d16951;
+  background:
+    linear-gradient(90deg, rgba(255,219,176,.14), transparent 18%, transparent 82%, rgba(255,219,176,.08)),
+    linear-gradient(180deg, #bd4b3d, #81281f);
+  box-shadow: inset 0 1px 0 rgba(255,226,191,.16), 0 5px 14px rgba(66,14,10,.24);
+}
+#app .settings-section-nav > .settings-section-tab strong { font-size: inherit; color: inherit; }
 
 /* Touch devices and tablet layouts avoid full-viewport repainting while scrolling. */
 @media (max-width: 1024px), (hover: none) and (pointer: coarse) {

@@ -43,6 +43,7 @@ jobs:
           cp js/formation-progress-store.js js/formation-limit-adapter.js js/formation-recommendation-ui.js js/formation-worker.js _site/js/
           cp js/other-reference-ui.js _site/js/
           cp js/reference-calculators.js js/reference-expansion-ui.js _site/js/
+          cp js/workbook-reference.js js/workbook-reference-ui.js _site/js/
           cp js/soul-shop.js js/soul-shop-ui.js _site/js/
           cp -R assets/other-reference _site/assets/
           cp js/partition-loader.js js/calculation-runner.js js/calculation-worker.js _site/js/

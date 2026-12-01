@@ -64,13 +64,14 @@
     {
       "id": "guardians",
       "name": "守护神",
-      "description": "材料、分阶技能与援助效果",
+      "description": "进阶、百级强化材料与援助效果",
       "sourcePaths": [
         "01_原始资料_17张/09.jpeg",
         "01_原始资料_17张/10.jpeg",
         "01_原始资料_17张/11.jpeg",
         "02_补充资料/补图08_守护神援助弟子技能原图.jpeg",
-        "02_补充资料/补图09_守护神进阶技能原图.jpeg"
+        "02_补充资料/补图09_守护神进阶技能原图.jpeg",
+        "02_补充资料/补图12_游戏内部分玩法提升数据参考.png"
       ]
     },
     {
@@ -92,9 +93,10 @@
     {
       "id": "disciples",
       "name": "弟子相关",
-      "description": "技能进化、神魄与神果逐级材料",
+      "description": "突破魂魄、红将进化石与技能进化材料",
       "sourcePaths": [
-        "01_原始资料_17张/17.jpeg"
+        "01_原始资料_17张/17.jpeg",
+        "02_补充资料/补图12_游戏内部分玩法提升数据参考.png"
       ]
     },
     {
@@ -115,6 +117,7 @@
     ,{"id":"quiz","name":"答题","description":"题库关键词检索与答案查询","partition":"quiz","sourcePaths":[]}
     ,{"id":"zhulu","name":"逐鹿","description":"进度奖励与赛季典籍查询","partition":"zhulu","sourcePaths":[]}
     ,{"id":"limited-events","name":"限时活动","description":"共赴逍遥每日任务与醉梦楼点灯奖励","sourcePaths":[]}
+    ,{"id":"war-patterns","name":"战纹与翻翻乐","description":"5星／6星战纹强化石与翻牌元宝消耗","sourcePaths":["02_补充资料/补图12_游戏内部分玩法提升数据参考.png"]}
     ,{"id":"settings","name":"设置","description":"账号、同步、备份与应用更新","partition":"settings","sourcePaths":[]}
   ],
   "limitedEvents": {
@@ -152,6 +155,14 @@
     }
   },
   "images": [
+    {
+      "path": "02_补充资料/补图12_游戏内部分玩法提升数据参考.png",
+      "sha256": "498f6ae4019b836974a6e55ded2ee635b3dcf0b38c8872254a8eddbecf54276e",
+      "pixels": [1600,2276],
+      "role": "用户2026-12-01提供的玩法提升资料",
+      "topic": "守护神强化、弟子突破与进化、战纹强化、翻翻乐",
+      "original_filename": "codex-clipboard-7d8ee51c-91f1-4e7c-8b8b-8abcbc9a146e.png"
+    },
     {
       "path": "03_六堂资料/01-魁隗.png",
       "sha256": "342526beda5958b5aa6e6d184ec96dfe3be7fcc0fee09bd873253cef27e4f1f0",

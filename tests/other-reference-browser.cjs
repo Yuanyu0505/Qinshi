@@ -16,11 +16,11 @@ async function open(width=1440,height=900,extra={}){
  await p.locator('#partition-other-reference [data-ref-section]').first().waitFor();
  return {context,p,errors};
 }
-test('twenty-three sections, Chinese filter focus, independent state and source viewer are read-only',async()=>{
+test('twenty-four sections, Chinese filter focus, independent state and source viewer are read-only',async()=>{
  const {context,p,errors}=await open();
  try{
  const before=await p.evaluate(()=>JSON.stringify({...localStorage}));
- assert.equal(await p.locator('.ref-index [data-ref-section]').count(),23);
+ assert.equal(await p.locator('.ref-index [data-ref-section]').count(),24);
  for(const id of ['cards','elements','origins','treasure','speed','guardians','levels','spirits','disciples']){
   await p.locator('.ref-index [data-ref-section="'+id+'"]').click();
   assert.ok(await p.locator('#partition-other-reference h2').innerText());
@@ -83,6 +83,31 @@ test('levels have ten-level filters, origins search all source lists and speed s
  await selectTable(p,'speed-paid-ranking');assert.equal(await p.locator('[data-ref-search]').inputValue(),'黑龙');
  }finally{await context.close();}
 });
+
+for(const width of [390,1440])test(width+': 神将编号不分组，氪佬满称号更新逐弟子速度，平民仍无称号',async()=>{
+ const {context,p}=await open(width,900);
+ try{
+  await p.locator('.ref-index [data-ref-section="speed"]').click();
+  await p.locator('[data-ref-search]').fill('10070');
+  await p.locator('[data-ref-view]').selectOption('table');
+  let row=await p.locator('.ref-table tbody tr').innerText();
+  assert.match(row,/10070/);assert.doesNotMatch(row,/1,0070|10,070/);
+  assert.match(row,/1198\.74/);assert.match(row,/1351\.74/);
+  await p.locator('[data-ref-view]').selectOption('cards');
+  let card=await p.locator('.ref-row-card').innerText();
+  assert.match(card,/10070/);assert.doesNotMatch(card,/1,0070|10,070/);
+  assert.match(card,/1351\.74/);
+  await selectTable(p,'speed-free-ranking');
+  await p.locator('[data-ref-search]').fill('10070');
+  await p.locator('[data-ref-view]').selectOption('table');
+  row=await p.locator('.ref-table tbody tr').innerText();
+  assert.match(row,/10070/);assert.doesNotMatch(row,/1,0070|10,070/);
+  assert.match(row,/1159\.74/);assert.match(row,/1297\.74/);
+  await selectTable(p,'speed-paid-components');
+  await p.locator('[data-ref-search]').fill('满称号');
+  assert.match(await p.locator('[data-ref-results]').innerText(),/速度\+5 PVP速度\+5/);
+ }finally{await context.close();}
+});
 test('touch viewer pinches the image itself and pans long content without zooming the page',async()=>{
  const {context,p}=await open(390,844,{hasTouch:true,isMobile:true});
  try{
@@ -135,4 +160,59 @@ for(const [width,height] of [[320,568],[375,667],[390,844],[430,932],[768,1024],
 for(const zoom of [1.25,1.5,2])test(`2000px desktop at ${zoom*100}% equivalent zoom`,async()=>{
  const {context,p}=await open(Math.floor(2000/zoom),Math.floor(1100/zoom));
  try{await p.locator('.ref-index [data-ref-section="elements"]').click();assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);}finally{await context.close();}
+});
+
+for(const width of [390,1440])test(`training additions ${width}px keep source access, independent queries and read-only storage`,async()=>{
+ const {context,p,errors}=await open(width);
+ async function assertTrainingAlignment(){
+  await p.locator('[data-ref-view]').selectOption('table');
+  assert.ok(await p.locator('.ref-table th,.ref-table td').evaluateAll(nodes=>nodes.length>0&&nodes.every(n=>{const s=getComputedStyle(n);return s.textAlign==='justify'&&s.textAlignLast==='auto'&&s.verticalAlign==='middle';})));
+ }
+ try{
+  const before=await p.evaluate(()=>JSON.stringify({...localStorage}));
+  await p.locator('[data-ref-section="guardians"]').click();
+  await selectTable(p,'guardians-strengthening-100');
+  await p.locator('[data-ref-quality]').selectOption('红色');
+  assert.equal(await p.locator('.ref-table tbody tr').count(),1);
+  assert.match(await p.locator('.ref-table tbody').innerText(),/126亿[\s\S]*3,0000[\s\S]*5049/);
+  await assertTrainingAlignment();
+  await p.locator('[data-ref-home]').click();
+  await p.locator('[data-ref-section="disciples"]').click();
+  await p.locator('.ref-column-menu > summary').click();
+  const breakthroughButtons=p.locator('.ref-column-group[aria-label="弟子突破"] [data-ref-table-option]');
+  assert.deepEqual(await breakthroughButtons.allTextContents(),['突破1-10阶','突破11-25阶']);
+  await p.locator('[data-ref-table-option="disciples-breakthrough-1-10"]').click();
+  await p.locator('[data-ref-search]').fill('9→10阶');
+  assert.match(await p.locator('[data-ref-results]').innerText(),/180[\s\S]*890[\s\S]*210[\s\S]*1100/);
+  await assertTrainingAlignment();
+  await selectTable(p,'disciples-soul-fruit');
+  await p.locator('[data-ref-level-search]').selectOption('20阶');
+  assert.equal(await p.locator('[data-ref-search]').inputValue(),'20阶');
+  assert.doesNotMatch(await p.locator('[data-ref-results]').innerText(),/\d+级/);
+  await selectTable(p,'disciples-evolution-10');
+  assert.equal(await p.locator('[data-ref-search]').inputValue(),'');
+  assert.match(await p.locator('[data-ref-results]').innerText(),/红将进化石/);
+  await assertTrainingAlignment();
+  assert.ok(await p.locator('.ref-stage-range').count()>0);
+  assert.ok(await p.locator('.ref-stage-range').first().evaluate(node=>{const range=node.getBoundingClientRect(),arrow=node.querySelector('.ref-stage-arrow svg').getBoundingClientRect();return Math.abs((range.top+range.bottom-arrow.top-arrow.bottom)/2)<1;}));
+  await p.locator('[data-ref-home]').click();
+  await p.locator('[data-ref-section="war-patterns"]').click();
+  assert.equal(await p.locator('[data-ref-view]').inputValue(),'table');
+  await p.locator('[data-ref-search]').fill('14→15级');
+  assert.equal(await p.locator('.ref-table tbody tr').count(),1);
+  assert.match(await p.locator('.ref-table tbody').innerText(),/3,7550/);
+  await p.locator('[data-ref-clear]').click();
+  assert.equal(await p.locator('.ref-table tbody tr').count(),19);
+  await assertTrainingAlignment();
+  await selectTable(p,'war-patterns-flip');
+  assert.equal(await p.locator('.ref-table tbody tr').count(),2);
+  assert.match(await p.locator('.ref-table tbody').innerText(),/翻出橙色后重置/);
+  await assertTrainingAlignment();
+  await p.locator('[data-ref-image]').click();
+  await p.waitForFunction(()=>{const image=document.querySelector('.ref-viewer img');return image.complete&&image.naturalWidth===1600&&image.naturalHeight===2276;});
+  await p.locator('[data-ref-close]').click();
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+  assert.equal(await p.evaluate(()=>JSON.stringify({...localStorage})),before);
+  assert.deepEqual(errors,[]);
+ }finally{await context.close();}
 });

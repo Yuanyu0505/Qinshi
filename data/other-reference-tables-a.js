@@ -9,6 +9,29 @@
         return { id: id, section: section, title: title, columns: columns, rows: rows,
             sourcePaths: [sources + image], verification: verification || 'visually-transcribed', note: note || '' };
     }
+    var trainingSource = '02_补充资料/补图12_游戏内部分玩法提升数据参考.png';
+    function trainingTable(id, section, title, columns, rows) {
+        return { id: id, section: section, title: title, columns: columns, rows: rows,
+            sourcePaths: [trainingSource], verification: 'user-confirmed' };
+    }
+    var orangeSouls = [35,40,45,55,70,85,105,125,150,180];
+    var divineSouls = [40,50,60,75,90,110,130,155,180,210];
+    var orangeTotal = 0, divineTotal = 0;
+    var breakthroughRows = orangeSouls.map(function(count,index){
+        orangeTotal += count; divineTotal += divineSouls[index];
+        return [index+'→'+(index+1)+'阶',String(count),String(orangeTotal),String(divineSouls[index]),String(divineTotal)];
+    });
+    var evolutionTotal = 0;
+    var evolutionRows = [400,500,600,700,800,1000,1200,1400,1600,1800].map(function(count,index){
+        evolutionTotal += count;
+        return ['＋'+index+'→＋'+(index+1),String(count),String(evolutionTotal)];
+    });
+    var patternTotal = 0;
+    var patternRows = [100,200,350,550,800,1100,1450,1850,2300,2850,3500,4250,5100,6050,7100,8250,9500,10900].map(function(count,index){
+        patternTotal += count;
+        return [index+'→'+(index+1)+'级',String(count),index<15?String(patternTotal):'—',String(patternTotal)];
+    });
+    patternRows.push(['合计','—',patternRows[14][2],String(patternTotal)]);
     var cardColumns = ['属性', '正高', '正中', '正低', '负低', '负中', '负高', '特别说明'];
     return { tables: [
         table('cards-substats-1-3', 'cards', '1–3阶副属性', cardColumns, [
@@ -118,11 +141,27 @@
             ['22级','23级','21100','140','—'],['23级','24级','22200','150','—'],['24级','25级','23300','—','60'],
             ['合计','—','241800','1140','150']
         ], '17.jpeg', '材料数值原图未写数量单位，按原数记录；—仅表示原图空白，非0。合计为原图列出的合计，未经重新计算。'),
-        table('disciples-soul-fruit', 'disciples', '弟子25阶需要神魄和神果', ['当前等级','目标等级','神魄','神果'], [
-            ['10级','11级','5','10'],['11级','12级','5','10'],['12级','13级','5','10'],['13级','14级','5','10'],
-            ['14级','15级','8','16'],['15级','16级','8','16'],['16级','17级','8','16'],['17级','18级','8','16'],['18级','19级','8','16'],
-            ['19级','20级','10','20'],['20级','21级','10','20'],['21级','22级','10','20'],['22级','23级','10','20'],['23级','24级','10','20'],['24级','25级','10','20'],
+        trainingTable('disciples-breakthrough-1-10','disciples','突破1-10阶',
+            ['突破阶段','橙弟子魂魄','累计橙弟子魂魄','神弟子魂魄','累计神弟子魂魄'],breakthroughRows),
+        table('disciples-soul-fruit', 'disciples', '突破11-25阶', ['当前等级','目标等级','神魄','神果'], [
+            ['10阶','11阶','5','10'],['11阶','12阶','5','10'],['12阶','13阶','5','10'],['13阶','14阶','5','10'],
+            ['14阶','15阶','8','16'],['15阶','16阶','8','16'],['16阶','17阶','8','16'],['17阶','18阶','8','16'],['18阶','19阶','8','16'],
+            ['19阶','20阶','10','20'],['20阶','21阶','10','20'],['21阶','22阶','10','20'],['22阶','23阶','10','20'],['23阶','24阶','10','20'],['24阶','25阶','10','20'],
             ['合计','—','120','240']
-        ], '17.jpeg', '标题按原图“25阶”，等级列按原图“当前等级/目标等级”。材料数量原图无单位，保留原数；合计直接转录，不增加区间累计公式。')
+        ], '17.jpeg', '标题按原图“25阶”，等级列按原图“当前等级/目标等级”。材料数量原图无单位，保留原数；合计直接转录，不增加区间累计公式。'),
+        trainingTable('guardians-strengthening-100','guardians','强化至100级',
+            ['品质','目标等级','银币','仙书','灵璧石'],[
+                ['红色','100级','126亿','30000','5049'],
+                ['橙色','100级','94亿','24000','1027']
+            ]),
+        trainingTable('disciples-evolution-10','disciples','进化＋10',
+            ['进化阶段','红将进化石','累计红将进化石'],evolutionRows),
+        trainingTable('war-patterns-strengthening','war-patterns','战纹强化',
+            ['强化等级','本次强化石','5星累计强化石','6星累计强化石'],patternRows),
+        trainingTable('war-patterns-flip','war-patterns','翻翻乐',
+            ['方式','单次费用（元宝）','合计（元宝）'],[
+                ['直接全翻','800','800'],
+                ['单点，翻出橙色后重置','25、50、75、100、125、150、175、200','900']
+            ])
     ] };
 }));

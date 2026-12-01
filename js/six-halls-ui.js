@@ -17,7 +17,7 @@
 
   var STORE_KEY = "qinshi_six_halls_progress_v1";
   var NUMBER_FORMAT = (typeof globalThis !== "undefined" && globalThis.QinshiNumberFormat) || (typeof require === "function" ? require("./number-format.js") : null);
-  var modes = ["halls", "progress", "planner", "reference"];
+  var modes = ["halls", "progress", "planner", "reference", "schedule"];
   var contexts = [];
 
   function escapeHtml(value) {
@@ -262,7 +262,7 @@
           return '<button type="button" class="seg" data-six-halls-quick="' + level + '" data-hall-id="' + hall.id + '">' + level + '级</button>';
         }).join("") + '</div></article>';
     }).join("");
-    context.partition.innerHTML = '<nav class="six-halls-modes" aria-label="六堂子页">' + [["halls", "堂口资料"], ["progress", "个人进度"], ["planner", "升级规划"], ["reference", "升级资料"]].map(function (entry) {
+    context.partition.innerHTML = '<nav class="six-halls-modes" aria-label="六堂子页">' + [["halls", "堂口资料"], ["progress", "个人进度"], ["planner", "升级规划"], ["reference", "升级资料"], ["schedule", "兑换排期"]].map(function (entry) {
         return '<button type="button" class="seg" data-six-halls-mode="' + entry[0] + '" aria-controls="six-halls-' + entry[0] + '">' + entry[1] + '</button>';
       }).join("") + '</nav>' +
       '<p id="six-halls-readonly" class="six-halls-notice" role="status" hidden>当前账号为只读状态，个人进度不能保存；仍可调整临时规划。</p>' +
@@ -401,7 +401,7 @@
     });
     modes.forEach(function (mode) { context.root.document.getElementById("six-halls-" + mode).hidden = mode !== state.mode; });
     showText(context.elements.error, state.error);
-    context.elements.readonly.hidden = !readonly || state.mode==='halls' || state.mode==='reference';
+    context.elements.readonly.hidden = !readonly || state.mode==='halls' || state.mode==='reference' || state.mode==='schedule';
     context.elements.cap.textContent = state.loadError ? "个人进度未能读取；请到设置恢复备份后刷新页面。" : capText(controller, data, core);
     var account = null;
     try { account = context.root.QinshiAccounts.currentAccount ? context.root.QinshiAccounts.currentAccount() : null; }
@@ -466,6 +466,8 @@
       ? root.UI_PERFORMANCE.createRefreshQueue(function () { renderUpdates(context); }, 80)
       : fallbackQueue(root, function () { renderUpdates(context); });
     buildMarkup(context);
+    context.partition.insertAdjacentHTML('beforeend','<section id="six-halls-schedule" class="six-halls-page" aria-label="兑换排期" hidden></section>');
+    if(root.WORKBOOK_REFERENCE_UI)root.WORKBOOK_REFERENCE_UI.mount(root,context.partition.querySelector('#six-halls-schedule'),'schedule');
     context.partition.dataset.sixHallsInitialized = "true";
     context.controller.subscribe(function (state, type) {
       if (type === "load") {

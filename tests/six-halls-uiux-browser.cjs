@@ -30,7 +30,7 @@ for(const [width,height]of [[320,568],[390,844],[820,1180],[1366,768],[1920,1080
   const {context,page}=await enter(width,height),errors=[];page.on('pageerror',e=>errors.push(e.message));
   try{
     await page.locator('[data-six-halls-hall="lieshan"]').click();
-    assert.match(await page.locator('#six-halls-hall-details').innerText(),/1%单级闪避/);
+    assert.match(await page.locator('#six-halls-hall-details').innerText(),/1%中级闪避/);
     assert.equal(await page.locator('.six-halls-bonuses tbody tr').count(),5);
     await assertPageMetrics(page);
     await page.locator('#partition-other-reference').screenshot({path:path.join(output,width+'-halls.png')});

@@ -20,6 +20,16 @@ test("normalizeName：去除首尾空格", () => {
   assert.strictEqual(F.normalizeName(""), "");
 });
 
+test("stageLabel：5→6锻统一显示5锻→橙金，不改变原始阶段或索引", () => {
+  assert.strictEqual(F.stageLabel('5→6锻'),'5锻→橙金');
+  assert.strictEqual(F.stageLabel('5锻→6锻'),'5锻→橙金');
+  assert.strictEqual(F.stageLabel('5锻→橙金'),'5锻→橙金');
+  for(const label of ['0→1锻','4→5锻','6→7锻','10锻→红金'])assert.strictEqual(F.stageLabel(label),label);
+  const stage={stage:'5→6锻',tokens:[]};
+  assert.strictEqual(F.stageLabel(stage.stage),'5锻→橙金');
+  assert.strictEqual(stage.stage,'5→6锻');
+});
+
 test("splitMaterials：每个种类拆为一行", () => {
   assert.deepStrictEqual(F.splitMaterials("10紫石2橙石"), ["10紫石", "2橙石"]);
   assert.deepStrictEqual(F.splitMaterials("12橙石5红石"), ["12橙石", "5红石"]);

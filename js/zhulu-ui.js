@@ -65,6 +65,7 @@
     });
     elements.progressView.hidden = state.tab !== "progress";
     elements.seasonView.hidden = state.tab !== "seasons";
+    if (elements.shopView) elements.shopView.hidden = state.tab !== "shop";
   }
 
   function progressRewardHtml(item) {
@@ -124,7 +125,8 @@
 
   function groupHtml(title, items, badge) {
     if (!items || !items.length) return "";
-    return '<section class="zhulu-season-group"><h2 class="mode-title">' + escapeHtml(title) + '<span class="drop-count">' + items.length + " 个赛季</span></h2>" +
+    var countHtml = ["当前赛季", "后续赛季", "未来预测"].indexOf(title) >= 0 ? "" : '<span class="drop-count">' + items.length + " 个赛季</span>";
+    return '<section class="zhulu-season-group"><h2 class="mode-title">' + escapeHtml(title) + countHtml + "</h2>" +
       items.map(function (season) { return seasonHtml(season, badge || (season.predicted ? "预测" : "")); }).join("") + "</section>";
   }
 
@@ -166,6 +168,7 @@
   function renderCurrent() {
     syncTabs();
     if (state.tab === "progress") renderProgress();
+    else if (state.tab === "shop") window.WORKBOOK_REFERENCE_UI.mount(window, elements.shopView, "shop");
     else {
       syncSeasonControls();
       renderSeasons();
@@ -173,7 +176,7 @@
   }
 
   function switchTab(tab) {
-    if (tab !== "progress" && tab !== "seasons") return;
+    if (tab !== "progress" && tab !== "seasons" && tab !== "shop") return;
     if (state.tab === tab) return;
     if (state.tab === "progress") state.progressScrollY = window.scrollY;
     else state.seasonScrollY = window.scrollY;
@@ -211,7 +214,7 @@
 
   function restoreView(view) {
     var saved = view || {};
-    state.tab = saved.tab === "seasons" ? "seasons" : "progress";
+    state.tab = ["seasons", "shop"].includes(saved.tab) ? saved.tab : "progress";
     state.progressQuery = saved.progressQuery || "";
     state.seasonFilters = Object.assign({ year: null, month: null, query: "", quality: null, progress: null }, saved.seasonFilters || {});
     state.progressScrollY = Number(saved.progressScrollY) || 0;
@@ -344,6 +347,11 @@
       return window.ZHULU_UI;
     }
     fillSelects();
+    elements.tabs.insertAdjacentHTML('beforeend','<button type="button" class="seg" data-zhulu-tab="shop">商城</button>');
+    elements.shopView = document.createElement('section');
+    elements.shopView.id = 'zhulu-shop-view';
+    elements.shopView.hidden = true;
+    elements.seasonView.after(elements.shopView);
     bindEvents();
     syncTabs();
     if (!elements.partition.hidden) {

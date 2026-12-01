@@ -510,6 +510,7 @@
     if (partition === "equipment") return captureEquipmentView();
     if (partition === "forging") return captureForgingView();
     if (partition === "atlas") return captureAtlasQueryView();
+    if (partition === "other-reference" && window.OTHER_REFERENCE_UI) return window.OTHER_REFERENCE_UI.captureView(window);
     if (partition === "drops") return captureDropView();
     if (partition === "forbidden" && window.SOUL_SHOP_UI && window.SOUL_SHOP_UI.active()) return window.SOUL_SHOP_UI.captureView();
     if (partition === "forbidden" && window.FORBIDDEN_UI) return window.FORBIDDEN_UI.captureView();
@@ -529,6 +530,8 @@
     } else if (partition === "atlas") {
       restoreAtlasQueryView(view);
       applyAtlas();
+    } else if (partition === "other-reference" && window.OTHER_REFERENCE_UI) {
+      window.OTHER_REFERENCE_UI.restoreView(window, view);
     } else if (partition === "drops") {
       restoreDropView(view);
     } else if (partition === "forbidden" && window.FORBIDDEN_UI) {
@@ -615,7 +618,8 @@
     if (!frame) return;
     const banner = el.itemNavigationReturns.find((entry) => entry.dataset.itemNavigationReturn === frame.destinationPartition);
     if (!banner) return;
-    const sourceTitle = PARTITION_TITLES[frame.sourcePartition] || "上一页";
+    const sourceTitle = frame.sourcePartition === "other-reference" && frame.sourceView.section === "origins"
+      ? "橙弟子来源" : PARTITION_TITLES[frame.sourcePartition] || "上一页";
     const context = banner.querySelector("[data-item-navigation-context]");
     const button = banner.querySelector("[data-item-navigation-back]");
     if (context) context.textContent = `由${sourceTitle}查询：${frame.item.clickedName}`;
@@ -1322,6 +1326,14 @@
         if (result === false || activePartition !== name) return;
         const back = parts[name].querySelector("[data-reference-return]");
         if (back) back.focus({ preventScroll: true });
+      });
+    });
+    document.addEventListener("qinshi:origin-atlas", function (event) {
+      const name = event.detail && event.detail.name;
+      if (!name || !window.WORKBOOK_REFERENCE) return;
+      const names = window.WORKBOOK_REFERENCE.originTargets(name, ATLAS_DATA.items);
+      navigateResolvedItem("other-reference", { partition: "atlas" }, {
+        clickedName: name, atlasExact: { label: name, names: names }, forgeKey: name
       });
     });
     document.addEventListener("click", function (event) {
@@ -2439,6 +2451,14 @@
     });
     el.forgeQuery.hidden = progState.view !== "query";
     el.forgeProgress.hidden = progState.view !== "progress";
+    let purpleHost = document.getElementById("forge-purple-reference");
+    if (!purpleHost) {
+      purpleHost = document.createElement("section");
+      purpleHost.id = "forge-purple-reference";
+      el.forgeQuery.after(purpleHost);
+    }
+    purpleHost.hidden = progState.view !== "purple";
+    if (progState.view === "purple") window.WORKBOOK_REFERENCE_UI.mount(window, purpleHost, "forging");
     if (progState.view === "progress") renderProgress();
   }
 
@@ -2490,7 +2510,8 @@
       if (i < it.progress) cls += " done";
       if (i === it.progress) cls += " next";
       if (hitStageIndexes.has(i)) cls += " search-hit";
-      return `<button type="button" class="${cls}" data-act="set-stage" data-disciple="${d.id}" data-item="${it.id}" data-idx="${i}" title="${stageReadOnly ? st.stage : `点击设为当前锻造阶段：${st.stage}`}"${stageReadOnly ? " disabled" : ""}>${st.stage}</button>`;
+      const label = escapeHtml(FORG.stageLabel(st.stage));
+      return `<button type="button" class="${cls}" data-act="set-stage" data-disciple="${d.id}" data-item="${it.id}" data-idx="${i}" title="${stageReadOnly ? label : `点击设为当前锻造阶段：${label}`}"${stageReadOnly ? " disabled" : ""}>${label}</button>`;
     }).join("") + `<button type="button" class="prog-stage done-all${it.progress >= limit ? " next" : ""}" data-act="set-stage" data-disciple="${d.id}" data-item="${it.id}" data-idx="${limit}" title="${stageReadOnly ? "全部完成" : "点击设为全部完成"}"${stageReadOnly ? " disabled" : ""}>全部完成</button>`;
     const next = PROG.nextStage(item, it.progress, it.quality);
     const remaining = PROG.remainingStages(item, it.progress, it.quality);
@@ -2498,10 +2519,10 @@
     const displayName = it.equipmentName || item.name;
     const nameHtml = `<button type="button" class="progress-equipment-name progress-equipment-${status.tier} progress-equipment-link" data-item-menu-source="forging" data-item-name="${escapeHtml(displayName)}" data-progress-record="${escapeHtml(it.id)}" title="打开${escapeHtml(displayName)}查询选项">${escapeHtml(displayName)}</button>`;
     const unavailableHtml = it.equipmentId ? "" : '<span class="muted progress-equipment-unavailable">暂无装备属性</span>';
-    const nextHtml = next ? `${next.stage}：${stageTokensHtml(next.tokens)}` : "全部锻造完成";
+    const nextHtml = next ? `${escapeHtml(FORG.stageLabel(next.stage))}：${stageTokensHtml(next.tokens)}` : "全部锻造完成";
     const remRows = remaining.map((st, remainingIndex) => {
       const stageIndex = Math.max(0, it.progress | 0) + remainingIndex;
-      return `<tr${hitStageIndexes.has(stageIndex) ? ' class="search-hit-row"' : ""}><td><div class="prog-stage-label">${st.stage}</div></td><td><div class="prog-stage-materials">${stageTokensHtml(st.tokens)}</div></td></tr>`;
+      return `<tr${hitStageIndexes.has(stageIndex) ? ' class="search-hit-row"' : ""}><td><div class="prog-stage-label">${escapeHtml(FORG.stageLabel(st.stage))}</div></td><td><div class="prog-stage-materials">${stageTokensHtml(st.tokens)}</div></td></tr>`;
     }).join("");
     return `<div class="prog-equip" data-prog-card-key="${escapeHtml(opts.context || "disciple")}:${escapeHtml(d.id)}:${escapeHtml(it.id)}">
       <div class="prog-equip-head">
@@ -2598,7 +2619,7 @@
     const requiredHtml = result.required.map((entry) => {
       const presentation = PROG.buildRequiredSearchPresentation(entry);
       const hitsHtml = presentation.segments.map((segment) => `<span class="prog-search-hit">
-        <b>${escapeHtml(segment.stage)}</b>
+        <b>${escapeHtml(FORG.stageLabel(segment.stage))}</b>
         ${segment.tokens.map((token) => forgingTokenHtml({ n: token.name, q: token.quality }, true, true, true)).join("")}
       </span>`).join('<span class="prog-search-separator">；</span>');
       return `<div class="prog-search-relation">
@@ -2765,10 +2786,10 @@
 
   function renderForgingSummary() {
     el.forgeSummaryHead.innerHTML = "<tr><th>装备名称</th>" +
-      FDATA.meta.stageNames.map((s) => `<th>${s}</th>`).join("") +
+      FDATA.meta.stageNames.map((s) => `<th>${escapeHtml(FORG.stageLabel(s))}</th>`).join("") +
       "<th>合计</th></tr>";
     el.forgeSummary.innerHTML = FDATA.summary.map((s) => "<tr><td class=\"cat\">" + s.cat + "</td>" +
-      s.stages.map((v, index) => `<td data-label="${escapeHtml(FDATA.meta.stageNames[index])}"><div class="forge-summary-materials">${FORG.splitMaterials(v).map((p) => `<div class="mat-line">${p}</div>`).join("")}</div></td>`).join("") +
+      s.stages.map((v, index) => `<td data-label="${escapeHtml(FORG.stageLabel(FDATA.meta.stageNames[index]))}"><div class="forge-summary-materials">${FORG.splitMaterials(v).map((p) => `<div class="mat-line">${p}</div>`).join("")}</div></td>`).join("") +
       `<td class="badge" data-label="合计"><div class="forge-summary-materials">${FORG.splitMaterials(s.total).map((p) => `<div class="mat-line">${p}</div>`).join("")}</div></td></tr>`).join("");
     forgingViewRendered = true;
   }
@@ -2799,7 +2820,6 @@
 
   function forgingRowHtml(item, hits) {
     const eqClass = item.quality === "紫" ? "eq-purple" : "eq-orange";
-    const materialMode = Array.isArray(hits);
     const stageHit = hits ? new Set(hits.map((h) => h.stageIdx)) : null;
     const tokenHit = hits ? new Map(hits.map((h) => [`${h.stageIdx}:${h.tokenIdx}`, true])) : null;
     const equipmentName = `${escapeHtml(item.cat)}-${escapeHtml(item.name)}`;
@@ -2810,9 +2830,9 @@
       </td>
       ${item.stages.map((st, si) => {
         const cellHit = stageHit ? stageHit.has(si) : false;
-        return `<td data-label="${escapeHtml(FDATA.meta.stageNames[si])}"${cellHit ? ' class="hit-cell"' : ""}><div class="forge-stage-materials">${st.tokens.map((tk, ti) => {
+        return `<td data-label="${escapeHtml(FORG.stageLabel(FDATA.meta.stageNames[si]))}"${cellHit ? ' class="hit-cell"' : ""}><div class="forge-stage-materials">${st.tokens.map((tk, ti) => {
           const hit = tokenHit ? tokenHit.has(`${si}:${ti}`) : false;
-          return `<div class="mat-line">${forgingTokenHtml(tk, hit, materialMode, true)}</div>`;
+          return `<div class="mat-line">${forgingTokenHtml(tk, hit, true, true)}</div>`;
         }).join("")}</div></td>`;
       }).join("")}
     </tr>`;
@@ -2821,7 +2841,7 @@
   function applyForging() {
     forgingRefresh.cancel();
     const q = FORG.normalizeName(forgeState.query);
-    const tableHead = `<tr><th>装备</th>${FDATA.meta.stageNames.map((s) => `<th>${s}</th>`).join("")}</tr>`;
+    const tableHead = `<tr><th>装备</th>${FDATA.meta.stageNames.map((s) => `<th>${escapeHtml(FORG.stageLabel(s))}</th>`).join("")}</tr>`;
     el.forgeMode.querySelectorAll("button").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.mode === forgeState.mode);
     });

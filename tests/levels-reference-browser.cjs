@@ -81,7 +81,7 @@ test('levels search, overlapping ranges, drafts, card switching and source viewe
     await p.locator('[data-ref-zoom="in"]').click();assert.equal(await p.locator('.ref-viewer output').innerText(),'125%');
     await p.locator('[data-ref-zoom="reset"]').click();assert.equal(await p.locator('.ref-viewer output').innerText(),'100%');
     await p.locator('[data-ref-close]').click();assert.ok(await trigger.evaluate(n=>document.activeElement===n));
-    await p.locator('[data-ref-home]').click();assert.equal(await p.locator('[data-ref-section]').count(),23);
+    await p.locator('[data-ref-home]').click();assert.equal(await p.locator('[data-ref-section]').count(),24);
     assert.deepEqual(errors,[]);
   }finally{await context.close();}
 });

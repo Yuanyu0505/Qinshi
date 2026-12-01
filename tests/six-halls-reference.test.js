@@ -16,5 +16,12 @@ test('all six halls retain five effects and reachable reference images', () => {
     assert.equal(new Set(hall.disciples).size,hall.disciples.length);
   }
   assert.deepEqual(upgrade.fullCost,{ herbs:904,tokens:435 });
-  assert.match(reference.halls.find(h=>h.id==='lieshan').bonuses[3].text,/1%单级闪避/);
+  assert.match(reference.halls.find(h=>h.id==='lieshan').bonuses[3].text,/1%中级闪避/);
+});
+
+test('hall disciple lookup uses the workbook affiliations and Fengyin name', () => {
+  for (const [name, expectedHall] of [['神王离','siyue'],['神王翦','gonggong'],['神凤吟弄玉','shennong']]) {
+    assert.deepEqual(reference.halls.filter(hall=>hall.disciples.includes(name)).map(hall=>hall.id),[expectedHall]);
+  }
+  assert.ok(reference.halls.every(hall=>!hall.disciples.includes('神风吟弄玉')));
 });

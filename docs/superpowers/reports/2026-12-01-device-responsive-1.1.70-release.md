@@ -26,7 +26,15 @@
 - 本轮不运行无关全量业务测试。上一版本记录的全量1395/1396、`serve.test.js`“锻造材料总览保持可读宽表与手机逐阶段卡片”旧正则失败继续披露，不宣称全量通过；不因此改动已确认锻造UI。
 - Android、iPad、macOS Safari实体设备、全部第三方输入法和系统字体放大未穷举；不将一台iPhone结论推广为所有设备认证。
 
-精确发布提交的Pages资源检查、新安装离线和真实1.1.69→1.1.70升级链路的最终结果，在后续发布收尾中补录。任何失败均在推送前处理或明确停住。
+精确生产发布候选提交为`d05d6f5b3754794e7f8b41743d6fc619dadaffee`。使用QINSHI_PWA_BASE_REF=c90ff77与QINSHI_PWA_CURRENT_REF=HEAD分别按工作流构建真实1.1.69与1.1.70静态产物：
+
+- 新安装PWA首次进入前离线资源缓存及功能离线可用：通过。
+- 旧安装升级到精确当前产物，保留账号原始资料与收藏、离线使用：通过。两项2/2，见本地`outputs/responsive-1170-pages-pwa.log`。
+- `tools/check-static-site.cjs`检查当前Pages产物290项静态资源完整；新CSS、键盘脚本、版本入口及原cloud-sync.js字节与候选提交一致。
+- 发布产物无tests、tools、docs、outputs、.env、.git，临时诊断不会跟随PWA发布。实机预览8001与本地控制8002均已停止监听。
+- 发布专项日志：`outputs/responsive-1170-release-unit.log`41/41、`responsive-1170-release-browser.log`5/5、`responsive-1170-native-final.log`2/2。代表布局首次9/10中的桌面截图失败经前述诊断后由最终严格几何／小范围舍入像素对照复查关闭，原失败日志保留，不隐去。
+
+代码门槛已通过。按用户授权快进合并本地master，并以master:main非强制推送；GitHub Pages构建及线上版本状态在推送后读取核对，不以本地通过代替线上发布成功。
 
 ## 回滚
 

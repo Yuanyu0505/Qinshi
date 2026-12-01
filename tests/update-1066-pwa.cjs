@@ -13,12 +13,14 @@ const ROOT = path.resolve(__dirname, '..');
 // Default preserves the original regression; later releases can exercise the
 // immediately preceding real artifact without duplicating the entire harness.
 const OLD_COMMIT = process.env.QINSHI_PWA_BASE_REF || '46ece3c';
+const CURRENT_COMMIT = process.env.QINSHI_PWA_CURRENT_REF || null;
 const OLD_VERSION = JSON.parse(git(['show', OLD_COMMIT + ':version.json']).toString('utf8')).version;
 const PREFIX = 'qinshi-site-';
 const PROGRESS = 'qinshi_inscription_progress_v2';
 const CRAFTING = 'qinshi_inscription_crafting_v1';
 const FAVORITES = 'qinshi_inscription_route_favorites_v1';
 const NEW_ASSETS = [
+  'css/device-responsive.css',
   'css/responsive-ux.css', 'js/responsive-ux.js',
   'css/formation-search.css', 'css/inscription-route-favorites.css',
   'data/2026-10-inscription-update.js', 'js/inscription-progress-rules.js',
@@ -68,7 +70,7 @@ function releases() {
   fs.mkdirSync(parent, { recursive: true });
   const directory = fs.mkdtempSync(path.join(parent, 'run-'));
   const current = path.join(directory, 'current'), old = path.join(directory, 'old');
-  buildPages(current);
+  buildPages(current, CURRENT_COMMIT);
   buildPages(old, OLD_COMMIT);
   const version = JSON.parse(fs.readFileSync(path.join(current, 'version.json'), 'utf8')).version;
   assert.notEqual(version, OLD_VERSION, 'The release version must change before upgrade acceptance');

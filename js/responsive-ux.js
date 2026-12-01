@@ -34,6 +34,32 @@
       if (queued) return; queued = true;
       requestAnimationFrame(function () { queued = false; top.hidden = window.scrollY < 600; });
     }, { passive: true });
+
+    // Safari can report an almost-zero visual height with its landscape
+    // keyboard/accessory bar open. Do not center an input inside that value.
+    // Align the active document field near the top after keyboard animation.
+    var viewport = window.visualViewport;
+    if (viewport) {
+      var keyboardTimer;
+      function keepLandscapeFieldVisible() {
+        var field = document.activeElement;
+        if (!window.matchMedia('(max-width: 1024px) and (orientation: landscape) and (pointer: coarse)').matches ||
+            viewport.scale !== 1 || viewport.height >= 200 || window.innerHeight - viewport.height < 100 ||
+            !field || !field.isConnected || field.disabled || field.readOnly ||
+            !field.matches('input[type="number"], input[type="search"], input[type="text"], input:not([type]), input[type="email"], input[type="tel"], input[type="url"], input[type="password"], textarea') ||
+            !field.closest('#app') || field.closest('dialog, [role="dialog"], [popover]')) return;
+        var bounds = field.getBoundingClientRect();
+        if (!bounds.width || !bounds.height || bounds.top >= 16 && bounds.bottom <= Math.max(80, viewport.height - 12)) return;
+        field.scrollIntoView({ block: 'start', behavior: 'instant' });
+        window.scrollBy({ top: -24, behavior: 'instant' });
+      }
+      function scheduleKeyboardPosition() {
+        clearTimeout(keyboardTimer);
+        keyboardTimer = setTimeout(keepLandscapeFieldVisible, 350);
+      }
+      document.addEventListener('focusin', scheduleKeyboardPosition);
+      viewport.addEventListener('resize', scheduleKeyboardPosition, { passive: true });
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

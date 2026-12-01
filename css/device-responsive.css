@@ -1,0 +1,53 @@
+/* Narrow-container repairs only. The approved 1920px desktop stays unchanged. */
+@media (max-width: 1919px) {
+  .zhulu-progress-table {
+    min-width: 0;
+  }
+
+  /* Include the section's inner padding, not just the 800px form itself. */
+  @container (max-width: 900px) {
+    #partition-other-reference [data-exp-section="account-levels"] .ref-exp-level-range,
+    #partition-other-reference [data-exp-section="sage"] .ref-sage-range {
+      min-width: 0;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    #partition-other-reference [data-exp-section="account-levels"] .ref-exp-level-range > *,
+    #partition-other-reference [data-exp-section="sage"] .ref-sage-range > * {
+      min-width: 0;
+      min-height: 44px;
+    }
+  }
+
+  @container (max-width: 760px) {
+    #partition-other-reference .manual-controls {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #partition-other-reference .manual-search {
+      grid-column: 1 / -1;
+    }
+
+    #partition-other-reference .manual-controls > .seg {
+      grid-column: 1 / -1;
+      justify-self: end;
+    }
+  }
+
+  @container (max-width: 540px) {
+    #partition-other-reference [data-exp-section="account-levels"] .ref-exp-level-range,
+    #partition-other-reference [data-exp-section="sage"] .ref-sage-range {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .zhulu-progress-table tbody tr {
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+
+  .zhulu-progress-table td.is-empty {
+    display: none;
+  }
+}

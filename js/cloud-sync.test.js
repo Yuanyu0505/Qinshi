@@ -20,6 +20,19 @@ const limits = { minimumReadVersion: '1.0.39', minimumWriteVersion: '1.0.39' };
 const password = 'test-only long password';
 const time = '2026-09-11T08:00:00.000Z';
 
+test('manual help entry keeps paired sync dashboard local until an explicit normal entry', async()=>{
+  await withCloudGlobals({enabled:true,apiBaseUrl:'https://sync.invalid'},async()=>{
+    const {doc}=createSettingsDom(),listeners={};let reads=0;
+    doc.addEventListener=(name,fn)=>{(listeners[name]||=[]).push(fn);};
+    moduleApi.bindSettingsUI(uiClient({getDashboard:async()=>{reads++;return pairedDashboard();}}),doc);
+    await flushUI();const initial=reads;
+    for(const listener of listeners['qinshi:partitionchange']||[])listener({detail:{name:'settings',source:'manual-link'}});
+    await flushUI();assert.equal(reads,initial);
+    for(const listener of listeners['qinshi:partitionchange']||[])listener({detail:{name:'settings',source:'user'}});
+    await flushUI();assert.equal(reads,initial+1);
+  });
+});
+
 class FakeElement {
   constructor(tagName, ownerDocument) {
     this.tagName = String(tagName || 'div').toUpperCase();

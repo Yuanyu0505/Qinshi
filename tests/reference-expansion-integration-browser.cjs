@@ -14,7 +14,7 @@ for(const width of [320,390,820,1440])test('real app new reference navigation, c
  try{
   await openApp(page,url+'/#other-reference');
   await page.locator('[data-ref-directory-search]').waitFor();
-  assert.equal(await page.locator('[data-ref-section]').count(),24);
+  assert.equal(await page.locator('[data-ref-section]').count(),25);
   const original=await page.evaluate(()=>JSON.stringify({...localStorage}));
   for(const id of ['first-releases','costumes','fishing','account-levels','disciple-awakening','jinchan','sage']){
    await page.locator('[data-ref-section="'+id+'"]').click();

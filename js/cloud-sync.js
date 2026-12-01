@@ -1728,7 +1728,7 @@
     }
     if (typeof doc.addEventListener === 'function') {
       doc.addEventListener('qinshi:settingssectionchange', function(event){ if (event.detail && event.detail.section === 'sync') refreshOnEntry(); });
-      doc.addEventListener('qinshi:partitionchange', function(event){ if (event.detail && event.detail.name === 'settings') refreshOnEntry(); });
+      doc.addEventListener('qinshi:partitionchange', function(event){ if (event.detail && event.detail.name === 'settings' && event.detail.source !== 'manual-link') refreshOnEntry(); });
     }
     return Object.freeze({ state: state, refresh: refreshDashboard });
   }

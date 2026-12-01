@@ -24,7 +24,7 @@
     if (!readable) return;
     var next = core.clearHistory(data, needs, new Date());
     if (JSON.stringify(next) !== JSON.stringify(needs)) {
-      if (!persist(next)) needs = next; // Never display expired selections, even in a read-only tab.
+      if (root.document.documentElement.dataset.manualPreview === 'true' || !persist(next)) needs = next; // Viewing help destinations never persists expiry cleanup.
     }
   }
   function scheduleCleanup() {

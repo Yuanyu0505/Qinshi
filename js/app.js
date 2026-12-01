@@ -1133,6 +1133,13 @@
     let mobileMoreRestoreTarget = null;
     let mobileMoreFocusRequest = 0;
     let partitionRequest = 0;
+    let manualReturnSession = null;
+    let manualPending = false;
+    const manualReturn = document.createElement("div");
+    manualReturn.className = "item-navigation-return manual-return";
+    manualReturn.hidden = true;
+    manualReturn.innerHTML = '<span>正在查看说明书关联功能</span><button type="button" class="seg" data-manual-return>返回使用说明书</button>';
+    document.getElementById("app").prepend(manualReturn);
     const loadStatus = document.createElement("div");
     loadStatus.className = "panel partition-load-status";
     loadStatus.setAttribute("role", "status");
@@ -1245,6 +1252,7 @@
       if (intent !== navigationIntent) return false;
       if (source === "user" && navigationOptions._requestIntent === undefined) clearItemNavigation();
       const request = ++partitionRequest;
+      document.documentElement.dataset.manualPreview = source === "manual-link" ? "true" : "false";
       loadStatus.hidden = true;
       if (window.QinshiPartitionLoader && !window.QinshiPartitionLoader.isReady(name)) {
         setMoreOpen(false);
@@ -1318,6 +1326,55 @@
 
     partitionButtons.forEach((button) => {
       button.addEventListener("click", () => switchPartition(button.dataset.partition, { source: "user" }));
+    });
+    document.addEventListener("qinshi:manual-opened", function () { manualReturnSession = null; manualReturn.hidden = true; });
+    document.addEventListener("qinshi:reference-sectionchange", function () {
+      if (!manualPending) return;
+      manualPending = false;
+      navigationIntent++;
+      partitionRequest++;
+      document.documentElement.dataset.manualPreview = "false";
+      loadStatus.hidden = true;
+    });
+    document.addEventListener("qinshi:partitionchange", function (event) {
+      manualReturn.hidden = !manualReturnSession || event.detail.name === "other-reference" && event.detail.source !== "manual-link" && Boolean(parts["other-reference"].querySelector(".tool-manual"));
+    });
+    document.addEventListener("qinshi:manual-navigate", function (event) {
+      const api = window.TOOL_MANUAL, data = window.TOOL_MANUAL_DATA;
+      if (!api || !data || activePartition !== "other-reference" || !parts["other-reference"].querySelector(".tool-manual")) return;
+      const target = api.getDestination(data, event.detail && event.detail.articleId);
+      if (!target || !parts[target.partition]) return;
+      manualReturnSession = api.capture(window);
+      manualReturn.hidden = false;
+      manualPending = true;
+      const pending = switchPartition(target.partition, { source: "manual-link" });
+      const requestedIntent = navigationIntent;
+      Promise.resolve(pending).then(function (result) {
+        if (result === false || requestedIntent !== navigationIntent || activePartition !== target.partition) return;
+        manualPending = false;
+        if (target.partition === "other-reference" && window.OTHER_REFERENCE_UI) {
+          if (!parts["other-reference"].querySelector(".tool-manual")) return;
+          window.OTHER_REFERENCE_UI.openSection(window, target.section || "");
+        }
+        manualReturn.hidden = false;
+        const heading = parts[target.partition].querySelector("h2") || parts[target.partition];
+        if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+        heading.focus({ preventScroll: true });
+        window.scrollTo({ top: 0, behavior: "instant" });
+      });
+    });
+    manualReturn.addEventListener("click", function (event) {
+      if (!event.target.closest("[data-manual-return]") || !manualReturnSession) return;
+      const snapshot = manualReturnSession;
+      const pending = switchPartition("other-reference", { source: "manual-return", preserveEquipment: true });
+      const requestedIntent = navigationIntent;
+      Promise.resolve(pending).then(function (result) {
+        if (result === false || requestedIntent !== navigationIntent || activePartition !== "other-reference" || !window.OTHER_REFERENCE_UI) return;
+        window.OTHER_REFERENCE_UI.openSection(window, "tool-manual");
+        window.TOOL_MANUAL.restore(window, snapshot);
+        manualReturnSession = null;
+        manualReturn.hidden = true;
+      });
     });
     document.addEventListener("qinshi:reference-navigate", function (event) {
       if (!event.detail || !referencePartitions.includes(event.detail.name)) return;

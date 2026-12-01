@@ -6,7 +6,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 test('reference library exposes the confirmed directory order including limited events', () => {
   const data = require('../data/other-reference-data.js');
-  assert.deepEqual(data.sections.map(s => s.name), ['诸子卡','五行天枢录','橙弟子来源','灵宝','极限速度','守护神','功能开放等级','器灵','弟子相关','六堂','机师','战匣丹囊','答题','逐鹿','限时活动','战纹与翻翻乐','设置']);
+  assert.deepEqual(data.sections.map(s => s.name), ['诸子卡','五行天枢录','橙弟子来源','灵宝','极限速度','守护神','功能开放等级','器灵','弟子相关','六堂','机师','战匣丹囊','答题','逐鹿','限时活动','战纹与翻翻乐','工具使用说明书','设置']);
   assert.equal(data.elements.length, 28);
   for (const row of data.elements) assert.equal(['金','木','水','火','土'].reduce((n,k)=>n+row[k],0),row['总计']);
   assert.equal(data.elements.filter(r=>r.kind==='气蕴').length,25);
@@ -162,5 +162,5 @@ test('war pattern and flip references retain star limits, costs and the orange r
   assert.equal(flip.section,'war-patterns');
   assert.equal(pattern.sourcePaths[0],flip.sourcePaths[0]);
   const sections=ui.directorySections({OTHER_REFERENCE_DATA:require('../data/other-reference-data.js'),REFERENCE_EXPANSION_DATA:require('../data/reference-expansion.js')});
-  assert.deepEqual(sections.slice(-3).map(section=>section.id),['sage','war-patterns','settings']);
+  assert.deepEqual(sections.slice(-3).map(section=>section.id),['war-patterns','tool-manual','settings']);
 });

@@ -118,6 +118,7 @@
     ,{"id":"zhulu","name":"逐鹿","description":"进度奖励与赛季典籍查询","partition":"zhulu","sourcePaths":[]}
     ,{"id":"limited-events","name":"限时活动","description":"共赴逍遥每日任务与醉梦楼点灯奖励","sourcePaths":[]}
     ,{"id":"war-patterns","name":"战纹与翻翻乐","description":"5星／6星战纹强化石与翻牌元宝消耗","sourcePaths":["02_补充资料/补图12_游戏内部分玩法提升数据参考.png"]}
+    ,{"id":"tool-manual","name":"工具使用说明书","description":"各分区功能、操作步骤、跳转与注意事项","sourcePaths":[]}
     ,{"id":"settings","name":"设置","description":"账号、同步、备份与应用更新","partition":"settings","sourcePaths":[]}
   ],
   "limitedEvents": {

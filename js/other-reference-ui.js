@@ -8,8 +8,9 @@
   function directorySections(root){
     var sections=root.OTHER_REFERENCE_DATA.sections.slice(),ids=new Set(sections.map(function(s){return s.id;}));
     ((root.REFERENCE_EXPANSION_DATA||{}).sections||[]).forEach(function(section){if(!ids.has(section.id)){sections.push(section);ids.add(section.id);}});
-    return sections.filter(function(s){return s.id!=='settings'&&s.id!=='war-patterns';})
+    return sections.filter(function(s){return s.id!=='settings'&&s.id!=='war-patterns'&&s.id!=='tool-manual';})
       .concat(sections.filter(function(s){return s.id==='war-patterns';}))
+      .concat(sections.filter(function(s){return s.id==='tool-manual';}))
       .concat(sections.filter(function(s){return s.id==='settings';}));
   }
   function normalizeSectionOrder(sections,saved){
@@ -211,6 +212,7 @@
       });
     }
     function home(){
+      root.document.dispatchEvent(new root.CustomEvent('qinshi:reference-sectionchange',{detail:{section:''}}));
       parkSixHalls();
       body.innerHTML='<section class="panel ref-directory"><h2 tabindex="-1">其他资料</h2><div class="ref-directory-controls"><label><input type="search" aria-label="搜索分区" data-ref-directory-search placeholder="输入分区名称" value="'+esc(directoryQuery)+'"'+(sorting?' disabled':'')+'></label><button type="button" class="seg" data-ref-sort-toggle aria-pressed="'+sorting+'">'+(sorting?'完成排序':'自定义排序')+'</button><button type="button" class="seg" data-ref-order-reset'+(sorting?'':' hidden')+'>恢复默认</button></div><p class="ref-order-error" data-ref-order-status role="status" hidden></p><nav class="ref-index" aria-label="其他资料目录"></nav><p data-ref-directory-empty hidden>没有符合条件的分区</p></section>';
       directoryResults();
@@ -246,6 +248,8 @@
       return '搜索'+(table?table.columns.slice(0,3).join('、'):'当前资料内容');
     }
     function controls(){
+      root.document.dispatchEvent(new root.CustomEvent('qinshi:reference-sectionchange',{detail:{section:sectionId}}));
+      if(sectionId==='tool-manual'){parkSixHalls();root.TOOL_MANUAL.mount(root,body);return;}
       if(sectionId==='six-halls'){showSixHalls();return;}
       parkSixHalls();
       if(root.REFERENCE_EXPANSION_UI&&root.REFERENCE_EXPANSION_UI.hasSection(sectionId)){root.REFERENCE_EXPANSION_UI.mount(root,body,sectionId);return;}
@@ -335,7 +339,7 @@
       return '<div class="ref-table-scroll" tabindex="0" role="region" aria-label="'+esc(titleFor(table))+'对照表"><table data-ref-table-id="'+esc(table.id)+'" class="ref-table'+(table.section==='cards'?' ref-card-stats':'')+(isMapping(table)?' ref-element-mappings':'')+(table.section==='origins'?' ref-origin-table':'')+(table.section==='treasure'?' ref-treasure-table':'')+'"><caption class="ref-visually-hidden">'+esc(titleFor(table))+'</caption>'+colgroup+'<thead><tr>'+table.columns.map(function(c){return '<th scope="col">'+esc(columnLabel(table,c))+'</th>';}).join('')+'</tr></thead><tbody>'+rows.map(function(row){return '<tr>'+row.map(function(v,i){var quality=table.columns[i]==='品质'&&/^[蓝紫橙红]$/.test(v);return i===0&&table.id!=='spirits-combinations'?'<th scope="row">'+cellHtml(table,table.columns[i],v)+'</th>':'<td'+(String(v).length>20?' class="ref-long-text"':'')+'>'+(quality?'<span class="ref-quality ref-quality-'+({'蓝':'blue','紫':'purple','橙':'orange','红':'red'}[v])+'">'+esc(v)+'</span>':cellHtml(table,table.columns[i],v))+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>';
     }
     function results(){
-      if(sectionId==='six-halls'||sectionId==='limited-events'||currentTable()&&currentTable().id==='cards-workbook'||root.REFERENCE_EXPANSION_UI&&root.REFERENCE_EXPANSION_UI.hasSection(sectionId))return;
+      if(sectionId==='tool-manual'||sectionId==='six-halls'||sectionId==='limited-events'||currentTable()&&currentTable().id==='cards-workbook'||root.REFERENCE_EXPANSION_UI&&root.REFERENCE_EXPANSION_UI.hasSection(sectionId))return;
       var table=displayTable(currentTable()),s=state(),html='';
       updateViewOptions(table);
       if(table){

@@ -29,7 +29,7 @@
   function write(c,state){if(c.root.QinshiAccounts.setItem(KEY,JSON.stringify(state))===false)throw Error('当前账号为只读状态，未保存。');}
   function load(c){
     pause(c);var nextAccount=accountId(c);if(nextAccount!==c.account){c.drafts={};c.results={};c.platformManagementOpen=false;}c.account=nextAccount;c.accessWritable=!readonly(c);c.readError=false;
-    try{var saved=read(c),next=c.core.advance(saved,Date.now(),c.data);if(JSON.stringify(next)!==JSON.stringify(saved)&&!readonly(c))write(c,next);c.state=next;c.error='';}
+    try{var saved=read(c),next=c.core.advance(saved,Date.now(),c.data);if(JSON.stringify(next)!==JSON.stringify(saved)&&!readonly(c)&&c.root.document.documentElement.dataset.manualPreview!=='true')write(c,next);c.state=next;c.error='';}
     catch(e){c.results={};c.result=null;c.readError=true;c.state=c.core.createDefault(c.data);c.error='秘境数据读取或状态保存失败，原存储未被覆盖，已暂停编辑和计算。请恢复备份或重新读取。'+e.message;}
     var ids=realmIds(c);if(ids.indexOf(c.realmId)===-1)c.realmId=ids[0]||null;
     var realm=c.state.realms[c.realmId];if(realm&&(c.period<realm.currentPeriod||c.period>6))c.period=realm.currentPeriod;

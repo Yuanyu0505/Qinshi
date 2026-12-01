@@ -16,6 +16,7 @@
   var deferredRenderTimer = null;
   var historyCleanupTimer = null;
   var historyCleanupDay = "";
+  var historyPreview = false;
   var renderVersion = 0;
   var visibleCards = [];
   var searchRefresh = window.UI_PERFORMANCE.createRefreshQueue(render);
@@ -118,10 +119,17 @@
   }
 
   function clearHistoricalSelections(today) {
+    var preview = document.documentElement.dataset.manualPreview === 'true';
+    if (!preview && historyPreview) {
+      state.needs = loadNeeds();
+      needsCache = {};
+      historyPreview = false;
+    }
     var removed = core.clearHistoricalNeeds(state.needs, data.occurrences, today || new Date());
     if (!removed.length) return false;
     invalidateNeeds(removed);
-    saveNeeds();
+    if (preview) historyPreview = true;
+    else saveNeeds();
     return true;
   }
 

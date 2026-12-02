@@ -6,7 +6,7 @@ after(async()=>{await browser?.close();if(server)await new Promise(r=>server.clo
 async function setup(width){const p=await browser.newPage({viewport:{width,height:1000},serviceWorkers:'block'});p.setDefaultTimeout(5000);await p.route('**/*',r=>new URL(r.request().url()).origin===url?r.continue():r.abort());await openApp(p,url);await p.evaluate(()=>document.querySelector('.tab[data-partition="inscription"]').click());await p.locator('[data-mode="reference"]').click();return p;}
 for(const width of [390,768,1440])test(width+' reference tabs show local matrix and mutually exclusive comparisons without writing progress',async()=>{
  const p=await setup(width);try{const host=p.locator('#inscription-reference');const before=await p.evaluate(()=>QinshiAccounts.getItem('qinshi_inscription_progress_v2'));
- assert.equal(await host.locator('[data-ref-tab]').count(),4);assert.equal(await host.locator('[data-ref-quality]').inputValue(),'o2');
+ assert.deepEqual(await host.locator('[data-ref-tab]').evaluateAll(nodes=>nodes.map(n=>n.dataset.refTab)),['current','wash','upgrade','foundation','recommendations']);assert.equal(await host.locator('[data-ref-quality]').inputValue(),'o2');
  assert.equal(await host.locator('.ins-ref-section:visible').count(),1);await host.locator('[data-ref-dun]').selectOption('地遁');
  assert.equal(await host.locator('.ins-ref-matrix thead th').count(),5);assert.match(await host.locator('[data-ref-attr-row="技能穿透"]').innerText(),/6%.*5%.*4%/s);
  await host.locator('[data-ref-mode]').selectOption('quality');await host.locator('[data-ref-quality2]').selectOption('p2');

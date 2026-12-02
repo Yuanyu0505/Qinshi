@@ -1,4 +1,20 @@
 .ins-crafting { min-width:0; }
+.craft-recommendations { margin:20px 0; min-width:0; }
+.craft-recommendations article { border-top:1px solid var(--line,#443a29); padding:12px 0; }
+.craft-recommendations h5 { font-size:15px; color:var(--gold,#c9a55a); margin:0 0 8px; }
+.craft-recommendation-row { display:flex; align-items:center; gap:16px; margin:8px 0; line-height:1.9; }
+.craft-recommendation-row>span:first-child { flex:1; min-width:0; }
+.craft-recommendation-row .ins-term { display:inline-block; }
+.craft-recommendation-row>button { flex:none; min-height:44px; padding:8px 16px; }
+@media (max-width:1180px) {
+  .craft-recommendation-row>button { min-width:96px; white-space:nowrap; }
+}
+@media (max-width:1919px), (min-width:1921px) {
+  .ins-crafting .craft-filters :is(input,select) { min-height:44px; font-size:16px; }
+}
+@media (max-width:1180px) {
+  #inscription-crafting-paths [data-craft-results] { overflow-x:clip; }
+}
 #partition-inscription { --ins-term-blue:#72b8ff; --ins-term-purple:#d0a0ff; --ins-term-orange:#f79646; }
 #partition-inscription .ins-term-value { font-weight:700; overflow-wrap:anywhere; }
 #partition-inscription .ins-term-value.ins-term-blue { color:var(--ins-term-blue); fill:var(--ins-term-blue); }

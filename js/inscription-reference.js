@@ -141,10 +141,17 @@
     return summary + '<h4>天位主属性</h4><div class="ins-ref-controls"><label>查看方式<select data-ref-main-mode>'+options([{id:'single',label:'单项查看'},{id:'quality',label:'双品质对比'}],s.mode)+'</select></label><label>品质<select data-ref-main-quality>'+options(tierData,s.quality)+'</select></label>'+(s.mode==='quality'?'<label>对比品质<select data-ref-main-quality2>'+options(tierData,s.quality2)+'</select></label>':'')+'</div>'+main+'<details class="ins-ref-overview"><summary>查看全部品质主属性总览</summary>'+full+'</details>';
   }
   function options(rows, selected) { return rows.map(function (row) { return '<option value="' + esc(row.id) + '"' + (row.id === selected ? ' selected' : '') + '>' + esc(row.label || row.id) + '</option>'; }).join(''); }
+  function recommendationsHtml(filters){
+    var M=window.InscriptionRecommendations,entries=M.search(filters);
+    return wrapTable('神将推荐铭文 · 橙二',['神将编号','神将名称','弟子天位','遁位','推荐铭文（橙二）'],entries.map(function(entry){
+      return '<tr data-rec-row="'+entry.row.id+'"><td>'+entry.row.id+'</td><td>'+esc(entry.row.name)+'</td><td>'+esc(entry.cell.prefix)+'</td><td>'+esc(entry.cell.dun)+'</td><td>'+entry.schemes.map(function(scheme){return '<div class="ins-rec-terms">'+M.termsHtml(scheme)+'</div>';}).join('')+(entry.schemes.length?'':'<span class="muted-tip">'+esc(M.notice(entry))+'</span>')+'</td></tr>';
+    }).join('')||'<tr><td colspan="5">没有符合条件的推荐铭文。</td></tr>','ins-rec-table');
+  }
   function render(host) {
     if (!host) return;
     var state = host._insRefState || {tab:'current',current:{quality:'o2',quality2:'p2',all:false,dun:'天遁',dun2:'地遁',mode:'single',source:'',keyword:'',showOther:false},upgrade:{dun:'天遁',from:'p1',to:'p2',diff:false},foundation:{quality:'o2',quality2:'p2',mode:'single'}};
     host._insRefState = state;
+    if(!state.recommendations)state.recommendations={prefix:'',dun:'',keyword:''};
     var current=state.current,u=state.upgrade,body='',destinations=upgradeDestinations(u.from);
     if(!destinations.some(function(q){return q.id===u.to;}))u.to=destinations[0].id;
     if(state.tab==='current')body='<h3>遁位副属性与来源</h3><div class="ins-ref-controls is-single-row"><label>查看方式<select data-ref-mode>'+options([{id:'single',label:'单项查看'},{id:'quality',label:'双品质对比'},{id:'dun',label:'双遁位对比'}],current.mode)+'</select></label><label>品质<select data-ref-quality>'+options(tierData,current.quality)+'</select></label><label>遁位<select data-ref-dun>'+options(Rules.duns,current.dun)+'</select></label>'+
@@ -154,11 +161,15 @@
     if(state.tab==='wash')body='<h3>紫二 · 仅能通过洗练获得的词条</h3><p class="muted-tip">不能定向合成的词条，遇到可保留；每枚紫二仍需两条合法词条。本表不是整枚组合清单。</p>'+washHtml();
     if(state.tab==='upgrade')body='<h3>升级同档成长对照</h3><div class="ins-ref-controls"><label>遁位<select data-ref-upgrade-dun>'+options(Rules.duns,u.dun)+'</select></label><label>升级前品质<select data-ref-upgrade-from>'+options(Rules.qualities.filter(function(q){return Rules.recipes[q.id];}),u.from)+'</select></label><label>升级后品质<select data-ref-upgrade-to>'+options(destinations,u.to)+'</select></label><label class="ins-ref-check"><input type="checkbox" data-ref-upgrade-diff'+(u.diff?' checked':'')+'>显示差值</label></div><p class="muted-tip">沿真实同档成长，不按下一个更大数值猜档。蓝二速度列出可继承的可能情况，不推测档位或概率；本表不是完整投料配方。</p><div data-ref-upgrades>'+upgradeHtml(u.dun,u.from,u.to,u.diff)+'</div>';
     if(state.tab==='foundation')body='<h3>品质与材料</h3><p class="muted-tip">主属性单值乘各天位固定倍率。分解与置换数值仅作资料，不扣除库存；绿一无法置换。</p><div data-ref-foundation>'+foundationHtml(state.foundation)+'</div>';
-    host.innerHTML='<div class="ins-ref-tabs" role="group" aria-label="资料类别">'+[{id:'current',label:'副属性与来源'},{id:'wash',label:'紫二仅洗练词条'},{id:'upgrade',label:'升级同档成长'},{id:'foundation',label:'品质与材料'}].map(function(tab){return '<button type="button" class="seg'+(state.tab===tab.id?' active':'')+'" data-ref-tab="'+tab.id+'" aria-pressed="'+(state.tab===tab.id)+'">'+tab.label+'</button>';}).join('')+'</div><section class="ins-reference-block ins-ref-section">'+body+'</section>';
+    if(state.tab==='recommendations')body='<h3>神将推荐铭文</h3><div class="ins-ref-controls ins-rec-controls"><label>弟子天位<select data-rec-prefix>'+options([{id:'',label:'全部天位'}].concat(Rules.prefixes.map(function(p){return {id:p};})),state.recommendations.prefix)+'</select></label><label>遁位<select data-rec-dun>'+options([{id:'',label:'全部遁位'}].concat(Rules.duns),state.recommendations.dun)+'</select></label><label>搜索推荐<input type="search" data-rec-search value="'+esc(state.recommendations.keyword)+'" placeholder="搜索神将编号、名字或推荐属性，如：10103、护盾、P速"></label></div><div data-ref-recommendations>'+recommendationsHtml(state.recommendations)+'</div>';
+    host.innerHTML='<div class="ins-ref-tabs" role="group" aria-label="资料类别">'+[{id:'current',label:'副属性与来源'},{id:'wash',label:'紫二仅洗练词条'},{id:'upgrade',label:'升级同档成长'},{id:'foundation',label:'品质与材料'},{id:'recommendations',label:'神将推荐铭文'}].map(function(tab){return '<button type="button" class="seg'+(state.tab===tab.id?' active':'')+'" data-ref-tab="'+tab.id+'" aria-pressed="'+(state.tab===tab.id)+'">'+tab.label+'</button>';}).join('')+'</div><section class="ins-reference-block ins-ref-section">'+body+'</section>';
     if (!host._insRefBound) {
       host.addEventListener('change', function (event) {
         var t=event.target,s=host._insRefState,c=s.current;
-        if(t.matches('[data-ref-mode]')){c.mode=t.value;c.all=false;}
+        if(t.matches('[data-rec-prefix]'))s.recommendations.prefix=t.value;
+        else if(t.matches('[data-rec-dun]'))s.recommendations.dun=t.value;
+        else if(t.matches('[data-rec-search]'))return;
+        else if(t.matches('[data-ref-mode]')){c.mode=t.value;c.all=false;}
         else if(t.matches('[data-ref-quality]'))c.quality=t.value;
         else if(t.matches('[data-ref-quality2]'))c.quality2=t.value;
         else if(t.matches('[data-ref-dun]'))c.dun=t.value;
@@ -182,6 +193,7 @@
         render(host);
       });
       host.addEventListener('input',function(e){if(e.target.matches('[data-ref-keyword]')){host._insRefState.current.keyword=e.target.value;host.querySelector('[data-ref-current]').innerHTML=currentHtml(host._insRefState.current);}});
+      host.addEventListener('input',function(e){if(e.target.matches('[data-rec-search]')){host._insRefState.recommendations.keyword=e.target.value;host.querySelector('[data-ref-recommendations]').innerHTML=recommendationsHtml(host._insRefState.recommendations);}});
       host.addEventListener('click',function(e){var button=e.target.closest('[data-ref-tab]');if(button){host._insRefState.tab=button.dataset.refTab;render(host);}else if(e.target.closest('[data-ref-other-toggle]')){var c=host._insRefState.current;c.showOther=!c.showOther;host.querySelector('[data-ref-current]').innerHTML=currentHtml(c);}});
       host._insRefBound = true;
     }

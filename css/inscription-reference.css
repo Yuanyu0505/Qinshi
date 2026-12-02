@@ -1,4 +1,13 @@
 #inscription-reference { min-width: 0; max-width: 100%; }
+#inscription-reference .ins-rec-controls { grid-template-columns: minmax(120px,1fr) minmax(120px,1fr) minmax(200px,2fr); }
+#inscription-reference .ins-rec-table { min-width: 780px; }
+#inscription-reference .ins-rec-table :is(th,td) { text-align: justify; }
+#inscription-reference table.ins-rec-table tbody td { vertical-align: middle; }
+#inscription-reference table.ins-rec-table :is(th,td) { border-bottom: 1px solid rgba(201,165,90,.36); }
+#inscription-reference .ins-rec-table :is(th,td):nth-child(-n+4) { white-space: nowrap; }
+#inscription-reference .ins-rec-terms { line-height: 1.9; margin: 5px 0; }
+#inscription-reference .ins-rec-terms .ins-term { display: inline-block; }
+@media(max-width:600px) { #inscription-reference .ins-rec-controls { grid-template-columns:repeat(2,minmax(0,1fr)); } #inscription-reference .ins-rec-controls label:last-child { grid-column:1 / -1; } }
 #inscription-reference .ins-ref-section { min-width: 0; }
 #inscription-reference h4 { margin: 14px 0 10px; color: var(--gold, #c9a55a); }
 #inscription-reference .ins-ref-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 16px; align-items: end; margin: 16px 0; }
@@ -40,6 +49,15 @@
 #inscription-reference [data-ref-upgrades] .ins-reference-table td { text-align: center; vertical-align: middle; }
 #inscription-reference [data-ref-upgrades] .ins-ref-terms { justify-content: center; align-items: center; }
 #inscription-reference .ins-ref-other-duns { margin-top: 18px; }
+@media (max-width: 1180px) {
+  #inscription-reference .ins-ref-controls.ins-rec-controls { grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,2fr); }
+  #inscription-reference table.ins-rec-table { min-width: 820px; }
+  #inscription-reference table.ins-rec-table td:last-child { min-width: 420px; }
+}
+@media (max-width: 600px) {
+  #inscription-reference .ins-ref-controls.ins-rec-controls { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #inscription-reference .ins-rec-controls label:last-child { grid-column: 1 / -1; }
+}
 @media (max-width: 1000px) {
   #inscription-reference .ins-ref-wash-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }

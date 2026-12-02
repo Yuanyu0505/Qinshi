@@ -1,7 +1,7 @@
 "use strict";
 
 const CACHE_PREFIX = "qinshi-site-";
-const CACHE_NAME = CACHE_PREFIX + "1.1.70";
+const CACHE_NAME = CACHE_PREFIX + "1.1.71";
 const GALLERY_CACHE_NAME = "qinshi-gallery-v1";
 const PRECACHE_URLS = [
   "./images/wooden-training-dummy.png",
@@ -15,6 +15,8 @@ const PRECACHE_URLS = [
   "./js/formation-worker.js",
   "./css/inscription-reference.css",
   "./js/inscription-reference.js",
+  "./data/inscription-recommendations.js",
+  "./js/inscription-recommendations.js",
   "./js/inscription-reverse.js",
   "./",
   "./index.html",

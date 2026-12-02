@@ -6,7 +6,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const { createServer } = require('../serve.js');
 const { openApp, ensureTestAccount, currentAppVersion } = require('./browser-test-helpers.cjs');
 const OLD = 'df997cdf1fc37a099ce965c03225426b991d7563';
-const ASSETS = ['js/inscription-rules.js', 'js/inscription-paths.js', 'js/inscription-path-worker.js', 'js/inscription-crafting-state.js', 'js/inscription-crafting-ui.js', 'css/inscription-crafting.css'];
+const ASSETS = ['js/inscription-rules.js', 'js/inscription-paths.js', 'js/inscription-path-worker.js', 'js/inscription-crafting-state.js', 'js/inscription-crafting-ui.js', 'css/inscription-crafting.css', 'data/inscription-recommendations.js', 'js/inscription-recommendations.js', 'js/inscription-reference.js', 'css/inscription-reference.css'];
 
 async function openServer() {
   const server = createServer();

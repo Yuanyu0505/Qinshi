@@ -268,11 +268,11 @@
     if(!changed&&collapseResults===undefined){renderFilters(v);return true;}
     try{if(guard)guard();var value=clone(v.locator);value.target=next;if(changed)value.generated=false;
       if(collapseResults!==undefined)value.resultsCollapsed=collapseResults;
-      if(beforeTarget.discipleKey!==next.discipleKey){var selected=itemFor(next);value.search=selected?selected.name:'';}
-      if(saveLocator(v,value)){if(changed)clearPlan(v);renderFilters(v);return true;}
+      if(beforeTarget.discipleKey!==next.discipleKey){var selected=itemFor(next);value.search=selected?selected.name:'';v.recommendationFilters={slot:'',dun:''};}
+      if(saveLocator(v,value)){if(changed){v.appliedRecommendationKey=null;clearPlan(v);}renderFilters(v);return true;}
     }catch(e){status(v,e.message);}renderFilters(v);return false;
   }
-  function applySimulation(v,next,guard){
+  function applySimulation(v,next,guard,onApplied){
     if(recovery){status(v,'请先选择保留隔离或清空旧模拟数据；路径查询仍可正常使用。');renderFilters(v);return false;}
     var beforeTarget=state.target;
     var before=position(beforeTarget),after=position(next),sim=state.simulation;
@@ -281,14 +281,14 @@
     if(queryOnly)incompatible=false;
     if(incompatible&&sceneExists(sim)&&!root.confirm('切换将重新准备当前模拟材料，已生成的结果保留到虚拟背包。是否继续？')){renderFilters(v);return false;}
     var intended=JSON.stringify(next);
-    function done(saved){if(saved){simulationView.bagSelection={};renderSimulator(simulationView);}else renderFilters(v);}
+    function done(saved){if(saved){simulationView.bagSelection={};renderSimulator(simulationView);if(onApplied)onApplied();}else renderFilters(v);}
     function checkIntent(){
       if(JSON.stringify(targetFor(v))!==intended)throw new Error('模拟目标已修改，本次未保存。');
       if(guard)guard();
     }
     try{if(queueSimulationWrite(v,{action:incompatible?'reset':null,target:next},done,checkIntent))return true;
       if(guard)guard();var draft=incompatible?L.act(state,'reset'):clone(state);draft.target=next;
-      if(save(v,draft)){simulationView.bagSelection={};renderSimulator(simulationView);return true;}
+      if(save(v,draft)){done(true);return true;}
       else renderFilters(v);
     }catch(e){status(v,e.message);renderFilters(v);}
     return false;
@@ -325,9 +325,10 @@
       '<label>目标品质<select data-craft-field="quality">'+options(R.qualities,'o2')+'</select></label>'+
       '<label>遁位<select data-craft-field="dun">'+options(R.duns.map(function(d){return d.id;}),'','请选择遁位')+'</select></label></div>'+
       '<div data-craft-reverse></div>'+
-      '<div class="craft-actions">'+(child==='reverse'?button('reverse-search','根据所选属性和遁位反查弟子'):'')+button('clear-options','清除所有选项')+'</div>'+
+      '<div class="craft-actions">'+(child==='reverse'?button('reverse-search','根据所选属性和遁位反查弟子'):'')+button('recommendations','弟子推荐铭文',' aria-expanded="false" aria-controls="'+id+'-recommendations"')+button('clear-options','清除所有选项')+'</div>'+
       '<div data-craft-reverse-results></div>'+
       '<p class="craft-note" data-craft-selected-target></p>'+
+      '<section id="'+id+'-recommendations" data-craft-recommendations class="craft-recommendations" hidden></section>'+
       '<div data-craft-attrs class="craft-attrs"></div>'+
       '<p class="craft-note">属性槽由品质决定，必须选满；同属性同档位不能重复，每枚最多两条高档。</p>'+
       (mode==='crafting-paths'?'<div class="craft-controls craft-x-picker"><label>具体杂词 X（可选）<select data-craft-field="x-term"></select></label></div><p class="craft-note" data-craft-x-note></p>':'')+
@@ -480,13 +481,14 @@
   }
   function renderFilters(v) {
     var target=targetFor(v),item=itemFor(target),dun=position(target).dun;
+    var recommendationFilter=v.recommendationsOpen&&item?v.recommendationFilters:null;
     field(v,'search').value=v.locator.search!==null?v.locator.search:(item?item.name:''); hideSuggestions(v);
-    field(v,'slot').innerHTML=options(item?item.slots.map(function(s){return{id:s.tian+'|'+R.normalizeDun(s.shield),label:s.tian+' · '+R.normalizeDun(s.shield)};}):[],target.slot,item?'请选择弟子实际位置':'未指定弟子则无法选择此项或无需选择');
+    field(v,'slot').innerHTML=options(item?item.slots.map(function(s){return{id:s.tian+'|'+R.normalizeDun(s.shield),label:s.tian+' · '+R.normalizeDun(s.shield)};}):[],recommendationFilter?recommendationFilter.slot:target.slot,item?'请选择弟子实际位置':'未指定弟子则无法选择此项或无需选择');
     field(v,'slot').disabled=!item; field(v,'quality').value=target.quality;
     field(v,'slot').title=item?'选择此弟子的铭文位置':'未指定弟子则无法选择此项或无需选择';
     field(v,'dun').innerHTML=options(R.duns.map(function(d){return d.id;}),dun||'','请选择遁位');
-    field(v,'dun').value=dun||''; field(v,'dun').disabled=!!item;
-    field(v,'dun').title=item?'遁位由所选弟子的实际铭文位置确定':'未指定弟子时可独立筛选';
+    field(v,'dun').value=recommendationFilter?recommendationFilter.dun:dun||''; field(v,'dun').disabled=!!item&&!v.recommendationsOpen;
+    field(v,'dun').title=item?(v.recommendationsOpen?'筛选该弟子的推荐遁位':'遁位由所选弟子的实际铭文位置确定'):'未指定弟子时可独立筛选';
     area(v,'selected-target').textContent=v.child==='reverse'?(item?'已选组合：'+item.name+' · '+target.slot.replace('|',' · ')+' · '+qLabel(target.quality):'应用反查结果后，可在下方补全或调整目标组合。'):'';
     var attrs=Array.from(new Set(R.termsFor(dun,target.quality).map(function(t){return t.attr;})));
     renderAttrPickers(v,attrs,dun);
@@ -496,7 +498,20 @@
       field(v,'x-term').disabled=!dun;
       area(v,'x-note').innerHTML=chosen?'已指定具体 X：'+T.html(chosen,target.quality)+'。沿途保持同一属性、同一档位，数值随品质变化；各阶段仍需满足合法来源，不可用时会说明。':'未指定 X：保留“杂词条 X（同一个）”的符号写法。模板概率以同一种合法不分档杂词为条件，不能直接套用于任意带档位的属性。此选择仅用于路径查询，不改变模拟投料。';
     }
-    renderReverse(v);renderAnalysis(v); renderMatrix(v);
+    renderRecommendations(v);renderReverse(v);renderAnalysis(v); renderMatrix(v);
+  }
+  function renderRecommendations(v){
+    var host=area(v,'recommendations'),toggle=v.el.querySelector('[data-craft-action="recommendations"]'),target=targetFor(v),item=itemFor(target),M=root.InscriptionRecommendations;
+    host.hidden=!v.recommendationsOpen;toggle.setAttribute('aria-expanded',String(!!v.recommendationsOpen));v.recommendationSchemes=[];
+    if(host.hidden)return;
+    var row=item&&item.quality==='红色神将'&&M.rows.find(function(r){return r.name===item.name;}),filters=v.recommendationFilters||{slot:target.slot,dun:position(target).dun||''},pair=filters.slot.split('|');
+    var entries=row?M.search({prefix:pair[0]||'',dun:filters.dun}).filter(function(entry){return entry.row.id===row.id;}):[];
+    host.innerHTML='<h4>'+esc(item?item.name+' · 推荐铭文（橙二）':'弟子推荐铭文')+'</h4>'+(entries.map(function(entry){
+      return '<article data-rec-group><h5>'+esc(entry.cell.prefix+' · '+entry.cell.dun)+'</h5>'+entry.schemes.map(function(scheme){
+        v.recommendationSchemes.push(scheme);var valid=M.canApply(scheme,item),applied=v.appliedRecommendationKey===scheme.key;
+        return '<div class="craft-recommendation-row"><span>'+M.termsHtml(scheme)+'</span>'+button(applied?'cancel-recommendation':'apply-recommendation',applied?'取消应用':'应用',' data-key="'+esc(encodeURIComponent(scheme.key))+'"'+(valid?'':' disabled'))+(valid?'':'<span class="craft-note">遁位资料冲突，待核实</span>')+'</div>';
+      }).join('')+(entry.schemes.length?'':'<p class="craft-note">'+esc(M.notice(entry))+'</p>')+'</article>';
+    }).join('')||'<p class="craft-note">'+(item?'此筛选下暂无推荐铭文。':'请先搜索并选择弟子。')+'</p>');
   }
   function readReverse(v){
     v.reverse=X.normalizeDraft(v.locator.reverse);v.reversePage=0;v.reverseMembers={};
@@ -884,6 +899,9 @@
   }
   function onChange(v,control) {
     if(control.matches('[data-route-variant]'))return;
+    // Search text is saved by input/compositionend. Do not collapse the alert
+    // on blur: moving suggestions between pointerdown and click loses selection.
+    if(control===field(v,'search'))return;
     if(!loaded||currentAccount()!==accountId){status(v,'请重新打开铭文分区后再操作。');return;}
     if(historyWrite&&v.mode==='crafting-simulator'){status(v,'正在校验保存，请稍后再操作。');return;}
     status(v,'');
@@ -912,6 +930,10 @@
     }
     if(control.matches('[data-craft-field]')){
       var target=clone(targetFor(v)),name=control.dataset.craftField;
+      if(v.recommendationsOpen&&itemFor(target)&&(name==='slot'||name==='dun')){
+        v.recommendationFilters=name==='slot'?{slot:control.value,dun:control.value.split('|')[1]||''}:{slot:'',dun:control.value};
+        renderFilters(v);return;
+      }
       if(name==='search')return;
       if(name==='attr'){
         target.attrs[Number(control.dataset.index)]=control.value;
@@ -950,6 +972,25 @@
     if(action==='retry-history'){activate(v.mode,true);return;}
     if((v.scene||action==='apply-simulation')&&!simulationReady){status(v,'模拟档案尚未读完，请稍后再试。');return;}
     status(v,'');
+    if(action==='recommendations'){
+      if(!itemFor(targetFor(v))){status(v,'请先搜索并选择弟子。');return;}
+      v.recommendationsOpen=!v.recommendationsOpen;v.recommendationFilters={slot:targetFor(v).slot,dun:position(targetFor(v)).dun||''};renderFilters(v);return;
+    }
+    if(action==='cancel-recommendation'){
+      if(!v.appliedRecommendationKey||encodeURIComponent(v.appliedRecommendationKey)!==control.dataset.key)return;
+      v.appliedRecommendationKey=null;v.recommendationFilters={slot:'',dun:''};v.recommendationsOpen=true;
+      renderFilters(v);return;
+    }
+    if(action==='apply-recommendation'){
+      if(v.mode==='crafting-simulator'&&!simulationReady){status(v,'模拟档案尚未读完，请稍后再试。');return;}
+      var scheme=(v.recommendationSchemes||[]).find(function(s){return encodeURIComponent(s.key)===control.dataset.key;});
+      if(!root.InscriptionRecommendations.canApply(scheme,itemFor(targetFor(v)))){status(v,'推荐目标已变化，请重新选择方案。');return;}
+      var recommended={discipleKey:targetFor(v).discipleKey,slot:scheme.prefix+'|'+scheme.dun,dun:scheme.dun,quality:'o2',attrs:scheme.attrs.slice(),xTerm:null};
+      v.recommendationFilters={slot:recommended.slot,dun:scheme.dun};
+      function markRecommendationApplied(){v.appliedRecommendationKey=scheme.key;renderRecommendations(v);}
+      try{checkReverse(v);v.attrRejection='';if(changeTarget(v,recommended,true,function(){checkReverse(v);})){if(v.mode==='crafting-paths'){markRecommendationApplied();generate(v);}else applySimulation(v,clone(targetFor(v)),function(){checkReverse(v);},markRecommendationApplied);}}
+      catch(e){status(v,e.message);}return;
+    }
     if(action==='apply-simulation'){try{checkReverse(v);applySimulation(v,clone(targetFor(v)),function(){checkReverse(v);});}catch(e){status(v,e.message);}return;}
     if(action==='reverse-search'){
       if(!v.reverse.attrs.some(Boolean)){status(v,'请至少选择一个反查属性。');return;}
@@ -978,7 +1019,7 @@
     if(action==='clear-options'){
       var cleared=clone(v.locator);cleared.target={discipleKey:'',slot:'',dun:'',quality:'o2',attrs:['','',''],xTerm:null};cleared.generated=false;cleared.search='';
       if(v.child==='reverse'){cleared.reverse=X.normalizeDraft();cleared.filters=X.resultFilters();cleared.queried=false;}
-      if(saveLocator(v,cleared)){v.attrRejection='';readReverse(v);clearPlan(v);renderFilters(v);}return;
+      if(saveLocator(v,cleared)){v.attrRejection='';v.appliedRecommendationKey=null;v.recommendationsOpen=false;v.recommendationFilters=null;readReverse(v);clearPlan(v);renderFilters(v);}return;
     }
     if(action==='isolate-legacy'||action==='clear-legacy'){
       var clearing=action==='clear-legacy';
@@ -1091,7 +1132,9 @@
     ['direct','reverse'].forEach(function(child){
       var view=views[mode+'-'+child];if(!view)return;
       var saved=view.locatorStore.inspect(),changed=view.loadedAccount!==account||view.locatorToken!==saved.token;
+      if(view.loadedAccount!==account){view.recommendationsOpen=false;view.recommendationFilters=null;}
       if(changed||force){
+        view.appliedRecommendationKey=null;
         view.locator=saved.value;view.locator.target=normalizeTarget(view.locator.target);view.locatorToken=saved.token;view.loadedAccount=account;view.attrRejection='';
         if(changed)clearPlan(view);readReverse(view);status(view,saved.valid?saved.warning:'查询工作区读取异常，原始数据保留：'+saved.error);
       }

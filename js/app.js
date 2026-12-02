@@ -1231,7 +1231,7 @@
     function setPartitionTitle(name) {
       const title = PARTITION_TITLES[name] || "图鉴";
       if (el.pageTitle) el.pageTitle.textContent = title;
-      document.title = title;
+      document.title = "秦时攻略站 · " + title;
     }
 
     switchPartition = function (name, options) {

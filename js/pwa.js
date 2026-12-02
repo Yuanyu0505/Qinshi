@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var APP_VERSION = "1.1.71";
+  var APP_VERSION = "1.1.72";
   var VERSION_URL = "./version.json";
   var UPDATE_CHECK_INTERVAL = 30 * 60 * 1000;
   var RETRY_DELAYS = [0, 500, 1500];
@@ -368,7 +368,7 @@
     var installButton = byId("pwa-install");
     var help = byId("pwa-install-help");
     if (isStandalone()) {
-      if (help) help.textContent = "Qin 已安装到当前设备。";
+      if (help) help.textContent = "秦时攻略站已安装到当前设备。";
       return;
     }
     window.addEventListener("beforeinstallprompt", function (event) {
@@ -380,7 +380,7 @@
       deferredInstallPrompt = null;
       if (installButton) installButton.hidden = true;
       setModeStatus("已安装");
-      setStatus("Qin 已安装到设备。", false);
+      setStatus("秦时攻略站已安装到设备。", false);
       refreshGalleryStatus();
     });
     if (installButton) {

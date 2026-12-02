@@ -9,7 +9,7 @@ test.after(async()=>{if(browser)await browser.close();if(server)await new Promis
 test('secret realm direct hash opens active gaoyue with retired entry absent and past periods locked',async()=>{
   const context=await browser.newContext({viewport:{width:390,height:844}}); const page=await context.newPage();
   try{await openApp(page,url+'/#secret-realm'); await page.locator('#secret-realm-content').waitFor({timeout:5000});
-    assert.equal(await page.title(),'秘境'); assert.match(await page.locator('#secret-realm-content').innerText(),/千泷高月/);
+    assert.equal(await page.title(),'秦时攻略站 · 秘境'); assert.match(await page.locator('#secret-realm-content').innerText(),/千泷高月/);
     assert.match(await page.locator('[data-realm-status]').innerText(),/第2期.*未开始/);
     assert.equal(await page.locator('[data-realm-id=guigu],[data-realm-action=reload]').count(),0);
     const borders=await page.locator('#secret-realm-content input:not([type=checkbox])').evaluateAll(nodes=>nodes.map(node=>{
@@ -320,6 +320,6 @@ test('current navigation still works when an older page has no optional secret r
   try{
     const html=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8').replace('    <section id="partition-secret-realm" hidden></section>','');
     await page.route(url+'/',route=>route.fulfill({status:200,contentType:'text/html',body:html}));await openApp(page,url);
-    await page.locator('.tab[data-partition=other-reference]').click();await page.locator('[data-ref-section="six-halls"]').click();await page.locator('#partition-six-halls').waitFor({state:'visible',timeout:5000});assert.equal(await page.title(),'其他资料');
+    await page.locator('.tab[data-partition=other-reference]').click();await page.locator('[data-ref-section="six-halls"]').click();await page.locator('#partition-six-halls').waitFor({state:'visible',timeout:5000});assert.equal(await page.title(),'秦时攻略站 · 其他资料');
   }finally{await context.close();}
 });

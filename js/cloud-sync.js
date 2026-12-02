@@ -1378,7 +1378,7 @@
       }, renderActionState);
     }
     function downloadRecovery(credentials) {
-      var text = 'Qin 跨设备数据同步凭据\n\n同步码：' + credentials.syncCode + '\n恢复密钥：' + credentials.recoveryKey +
+      var text = '秦时攻略站跨设备数据同步凭据\n\n同步码：' + credentials.syncCode + '\n恢复密钥：' + credentials.recoveryKey +
         '\n\n请离线妥善保存。任何人取得这些信息都可能尝试访问您的同步空间。\n';
       var url = root.URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
       var anchor = doc.createElement('a');

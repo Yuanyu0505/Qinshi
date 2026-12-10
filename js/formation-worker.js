@@ -1,0 +1,1 @@
+"use strict";importScripts("formations.js");self.onmessage=function(s){try{self.postMessage({result:self.FORMATIONS.recommendFormation(s.data.formation,s.data.progress,s.data.options)})}catch(s){self.postMessage({error:s.message})}};

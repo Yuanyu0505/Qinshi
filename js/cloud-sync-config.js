@@ -1,0 +1,1 @@
+(function(e){"use strict";var o=Object.freeze({enabled:true,apiBaseUrl:"https://qin-cloud-sync.qin-cloud-sync-worker.workers.dev"});if(typeof module==="object"&&module.exports)module.exports=o;else e.QinshiCloudSyncConfig=o})(typeof globalThis!=="undefined"?globalThis:this);

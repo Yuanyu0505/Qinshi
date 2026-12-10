@@ -1,0 +1,91 @@
+#inscription-reference { min-width: 0; max-width: 100%; }
+#inscription-reference .ins-rec-controls { grid-template-columns: minmax(120px,1fr) minmax(120px,1fr) minmax(200px,2fr); }
+#inscription-reference .ins-rec-table { min-width: 780px; }
+#inscription-reference .ins-rec-table :is(th,td) { text-align: justify; }
+#inscription-reference table.ins-rec-table tbody td { vertical-align: middle; }
+#inscription-reference table.ins-rec-table :is(th,td) { border-bottom: 1px solid rgba(201,165,90,.36); }
+#inscription-reference .ins-rec-table :is(th,td):nth-child(-n+4) { white-space: nowrap; }
+#inscription-reference .ins-rec-terms { line-height: 1.9; margin: 5px 0; }
+#inscription-reference .ins-rec-terms .ins-term { display: inline-block; }
+@media(max-width:600px) { #inscription-reference .ins-rec-controls { grid-template-columns:repeat(2,minmax(0,1fr)); } #inscription-reference .ins-rec-controls label:last-child { grid-column:1 / -1; } }
+#inscription-reference .ins-ref-section { min-width: 0; }
+#inscription-reference h4 { margin: 14px 0 10px; color: var(--gold, #c9a55a); }
+#inscription-reference .ins-ref-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 16px; align-items: end; margin: 16px 0; }
+#inscription-reference .ins-ref-controls label { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 0; font-size: 15px; line-height: 1.5; }
+#inscription-reference .ins-ref-controls select,
+#inscription-reference .ins-ref-controls input[type="search"] { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line, #59431f); border-radius: 6px; background: var(--bg2, #151109); color: var(--text, #e6ddca); font: inherit; font-size: 16px; }
+#inscription-reference .ins-ref-controls .ins-ref-check { box-sizing: border-box; flex-direction: row; align-items: center; min-height: 44px; padding: 10px 0; cursor: pointer; }
+#inscription-reference .ins-ref-controls.is-single-row { display: flex; flex-wrap: nowrap; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 4px; }
+#inscription-reference .ins-ref-controls.is-single-row label { flex: 1 0 140px; }
+#inscription-reference .ins-ref-controls.is-single-row .ins-ref-check { flex: 0 0 auto; white-space: nowrap; }
+.ins-ref-check input { accent-color: var(--gold, #c9a55a); }
+#inscription-reference .ins-ref-scroll { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; }
+#inscription-reference .ins-reference-table { min-width: 560px; width: 100%; }
+#inscription-reference .ins-ref-dun-table { min-width: 650px; table-layout: fixed; }
+#inscription-reference .ins-ref-main-table { min-width: 420px; }
+#inscription-reference .ins-ref-main-overview { min-width: 1150px; }
+#inscription-reference .ins-ref-matrix { min-width: 420px; }
+#inscription-reference .ins-reference-table td { vertical-align: top; font-variant-numeric: tabular-nums; }
+#inscription-reference .ins-reference-table :is(th, td) {
+  overflow-wrap: anywhere;
+}
+#inscription-reference .ins-ref-matrix td { text-align: center; }
+#inscription-reference .ins-ref-matrix th:first-child { min-width: 90px; }
+#inscription-reference .ins-ref-origin { display: block; font-size: 13px; line-height: 1.5; }
+#inscription-reference input[type="checkbox"] { width: 20px; height: 20px; min-height: 20px; padding: 0; }
+#inscription-reference .muted-tip { font-size: 13px; line-height: 1.7; }
+#inscription-reference .ins-ref-empty, #inscription-reference .ins-ref-growth { color: var(--muted, #a99e89); }
+#inscription-reference .ins-ref-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+#inscription-reference .ins-ref-panels.is-comparison { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+#inscription-reference .ins-ref-panels.is-comparison .ins-ref-quality-panel { margin: 0; min-width: 0; }
+#inscription-reference .ins-ref-wash-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+#inscription-reference .ins-ref-wash-card dl { margin: 10px 0 0; }
+#inscription-reference .ins-ref-wash-card dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-top: 1px solid rgba(201,165,90,.13); }
+#inscription-reference .ins-ref-wash-card dt { color: var(--text, #e6ddca); }
+#inscription-reference .ins-ref-wash-card dd { margin: 0; }
+#inscription-reference .ins-ref-overview { margin-top: 18px; }
+#inscription-reference [data-ref-upgrades] table { table-layout: fixed; }
+#inscription-reference [data-ref-upgrades] .ins-reference-table th,
+#inscription-reference [data-ref-upgrades] .ins-reference-table td { text-align: center; vertical-align: middle; }
+#inscription-reference [data-ref-upgrades] .ins-ref-terms { justify-content: center; align-items: center; }
+#inscription-reference .ins-ref-other-duns { margin-top: 18px; }
+@media (max-width: 1180px) {
+  #inscription-reference .ins-ref-controls.ins-rec-controls { grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,2fr); }
+  #inscription-reference table.ins-rec-table { min-width: 820px; }
+  #inscription-reference table.ins-rec-table td:last-child { min-width: 420px; }
+}
+@media (max-width: 600px) {
+  #inscription-reference .ins-ref-controls.ins-rec-controls { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #inscription-reference .ins-rec-controls label:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 1000px) {
+  #inscription-reference .ins-ref-wash-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+#inscription-reference .ins-reference-table th { vertical-align: top; }
+#inscription-reference .ins-ref-dun-table th { white-space: normal; }
+#inscription-reference .ins-ref-dun-table tr > th:first-child { width: 180px; }
+.ins-ref-terms { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; }
+.ins-ref-term { display: inline-flex; flex-direction: column; gap: 2px; padding: 3px 0; }
+.ins-ref-origin { color: var(--muted, #999); font-size: 11px; }
+.ins-ref-or { color: var(--muted, #999); font-size: 12px; }
+.ins-ref-wash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.ins-ref-wash-card { min-width: 0; padding: 0 14px 14px; background: rgba(201, 165, 90, .035); border: 1px solid rgba(201, 165, 90, .2); border-radius: 8px; }
+.ins-ref-wash-card h4 { font-size: 13px; line-height: 1.6; }
+.ins-ref-quality { font-weight: 600; white-space: nowrap; }
+.ins-ref-quality-g1, .ins-ref-quality-g1 .ins-term-value { color: #76c89d; }
+.ins-ref-quality-b1, .ins-ref-quality-b2 { color: var(--ins-term-blue, #72b8ff); }
+.ins-ref-quality-p1, .ins-ref-quality-p2 { color: var(--ins-term-purple, #d0a0ff); }
+.ins-ref-quality-o1, .ins-ref-quality-o2 { color: var(--ins-term-orange, #f79646); }
+.ins-ref-quality-panel + .ins-ref-quality-panel { margin-top: 24px; }
+@media (max-width: 600px) {
+  #inscription-reference .ins-ref-panels.is-comparison { grid-template-columns: minmax(0,1fr); }
+  .ins-ref-controls { gap: 12px; }
+  .ins-ref-controls label { flex-wrap: wrap; }
+  .ins-ref-wash-grid { grid-template-columns: 1fr; }
+  #inscription-reference .ins-ref-wash-grid { grid-template-columns: minmax(0,1fr); }
+  #inscription-reference .ins-ref-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #inscription-reference .ins-ref-tabs button { min-width: 0; padding: 10px 8px; }
+  #inscription-reference .ins-ref-dun-table tr > th:first-child { width: 120px; }
+  #inscription-reference .ins-reference-table th,
+  #inscription-reference .ins-reference-table td { padding: 10px; }
+}

@@ -1,0 +1,89 @@
+/* Workbook additions follow existing reference tables, without outer panels. */
+.wb-reference { min-width: 0; margin-top: 18px; }
+.wb-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; width: 100%; margin: 18px 0 22px; }
+.wb-controls label { display: flex; flex: 0 1 180px; flex-direction: column; gap: 7px; min-width: 0; color: var(--text, #e7ddc6); }
+.wb-controls .wb-search { flex: 1 1 260px; }
+.wb-controls input, .wb-controls select { width: 100%; min-width: 0; box-sizing: border-box; min-height: 44px; border: 1px solid #70572c; border-radius: 6px; padding: 9px 12px; background: #100d08; color: #e7ddc6; font: inherit; }
+.wb-controls .seg { min-height: 44px; white-space: nowrap; }
+.wb-block { margin: 26px 0 34px; min-width: 0; }
+.wb-block h3, .wb-block h4 { color: #d9ae42; margin: 18px 0 12px; }
+.wb-scroll { max-width: 100%; overflow-x: auto; border: 1px solid #4d3b20; border-radius: 6px; }
+.wb-table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6; }
+.wb-table th { color: #d9ae42; text-align: center; background: #261e10; white-space: nowrap; }
+.wb-table td { text-align: justify; vertical-align: middle; }
+.wb-table th, .wb-table td { padding: 12px 14px; border: 1px solid #4d3b20; }
+.wb-table tbody tr:nth-child(even) { background: rgba(168,132,62,.07); }
+.wb-warning { color: #e9bf68; line-height: 1.7; }
+.wb-name-link { border: 0; background: transparent; color: #ddb748; padding: 2px 0; font: inherit; cursor: pointer; text-align: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.wb-name-link:focus-visible { outline: 2px solid #f2c957; outline-offset: 3px; }
+#partition-other-reference [data-ref-kind="origins"] .wb-name-link { text-decoration: none; font-size: 15px; line-height: inherit; }
+.wb-reference [data-wb-album] .wb-table { min-width: 740px; }
+.wb-album-table .wb-album-cards { min-width: 145px; background: #100d08; }
+.wb-album-card + .wb-album-card { margin-top: 16px; }
+.wb-album-card span { display: block; margin-top: 3px; font-size: 13px; color: inherit; }
+.wb-album-quality-common { color: #85bdff; }
+.wb-album-quality-rare { color: #d2a2ff; }
+.wb-album-quality-epic { color: var(--gold, #d4af37); }
+#partition-other-reference [data-wb-albums-host] .wb-table th,
+#partition-other-reference [data-wb-albums-host] .wb-table td { text-align: justify; vertical-align: middle; }
+#zhulu-shop-view .wb-table { min-width: 760px; }
+#zhulu-shop-view .wb-table th,
+#zhulu-shop-view .wb-table td { text-align: justify; vertical-align: middle; }
+#six-halls-schedule .wb-table { min-width: 720px; }
+#six-halls-schedule .wb-table th,
+#six-halls-schedule .wb-table td { text-align: justify; vertical-align: middle; }
+.wb-purple-controls > .panel-title,
+.wb-purple-controls > .wb-purple-modes { flex: 1 0 100%; margin: 0; }
+.wb-purple-controls > label:not(.wb-search) { flex-basis: 180px; }
+.wb-purple-catalog { display: grid; grid-template-columns: repeat(auto-fill,minmax(210px,1fr)); gap: 12px; }
+.wb-purple-equipment { appearance: none; font-family: inherit; line-height: inherit; cursor: pointer; min-height: 40px; padding: 8px 12px; }
+.wb-purple-equipment:hover { filter: brightness(1.12); }
+.wb-purple-equipment:focus-visible,
+.wb-purple-material:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.wb-purple-material { appearance: none; font: inherit; cursor: pointer; padding: 5px 9px; max-width: 100%; overflow-wrap: anywhere; }
+.wb-source-quality { --wb-quality-color: #e7ddc6; color: var(--wb-quality-color); border: 1px solid var(--wb-quality-border,var(--wb-quality-color)); border-radius: 5px; background: #17120d; background: var(--wb-quality-background,color-mix(in srgb,var(--wb-quality-color) 12%,#100d08)); }
+#forge-purple-reference .wb-purple-material.material-token.hit { color: #fff; border-color: #ff736b; background: #a92d2a; box-shadow: 0 0 0 1px rgba(255,115,107,.3); }
+#forge-purple-reference .wb-purple-material.material-token.hit[data-wb-quality="purple"] { color: #f0d7ff; }
+#forge-purple-reference .wb-purple-material.material-token.hit[data-wb-quality="orange"] { color: #ffe2b8; }
+.wb-forge-vertical { overflow: visible; }
+.wb-forge-vertical .wb-table { table-layout: fixed; min-width: 0; }
+.wb-forge-vertical .wb-table th:first-child { width: 34%; }
+.wb-forge-vertical .wb-table th, .wb-forge-vertical .wb-table td { white-space: normal; overflow-wrap: anywhere; vertical-align: middle; }
+#forge-purple-reference .wb-forge-vertical thead,
+#forge-purple-reference .wb-forge-vertical thead th { position: static; top: auto; left: auto; z-index: auto; }
+.wb-forge-vertical tbody th { text-align: justify; font-weight: normal; background: transparent; }
+.wb-forge-stage { color: var(--wb-quality-color,inherit); }
+#forge-purple-reference .wb-forge-vertical .forge-stage-materials,
+#forge-purple-reference .wb-forge-total .forge-stage-materials { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px; }
+.wb-forge-vertical .hit-cell { box-shadow: inset 3px 0 #d9ae42; }
+.wb-forge-stone { display: block; white-space: nowrap; }
+.wb-forge-stone-overview .wb-table { min-width: 1620px; }
+.wb-forge-stone-overview .wb-table th,
+.wb-forge-stone-overview .wb-table td { padding: 10px 12px; text-align: center; vertical-align: middle; }
+.wb-forge-stone-overview thead th { position: static; }
+#forge-purple-reference .wb-purple-comparison .forge-stage-materials { gap: 8px; }
+.wb-purple-comparison .forge-h-table { min-width: 1570px; }
+.wb-purple-comparison .wb-purple-material { white-space: nowrap; max-width: none; }
+.wb-purple-comparison .wb-purple-equipment { white-space: nowrap; }
+.wb-forge-total-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 16px; margin: 18px 0 12px; }
+.wb-forge-total-heading h3 { margin: 0; }
+.wb-forge-total-heading .seg { min-height: 40px; white-space: nowrap; margin: 0; }
+.wb-forge-total { margin-top: 14px; }
+.wb-forge-total > summary { cursor: pointer; color: var(--gold); min-height: 30px; }
+.wb-forge-total[open] > summary { margin-bottom: 8px; }
+@media (max-width: 600px) {
+  .wb-controls label { flex: 1 1 130px; }
+  .wb-controls .wb-search { flex: 1 1 230px; }
+  .wb-controls .seg { flex: 1 1 105px; }
+  .wb-table th, .wb-table td { padding: 10px 12px; }
+}
+@media (max-width: 767px), (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
+  .wb-purple-catalog { grid-template-columns: repeat(auto-fill,minmax(150px,1fr)); gap: 10px; }
+  .wb-purple-equipment { font-size: 15px; padding: 7px 9px; min-height: 44px; }
+  .wb-purple-modes .segs { display: flex; flex-wrap: wrap; }
+  .wb-purple-modes .seg { min-height: 44px; }
+  .wb-forge-vertical .wb-table th, .wb-forge-vertical .wb-table td { padding: 10px 8px; }
+  .wb-forge-vertical .wb-table th:first-child { width: 37%; }
+  .wb-purple-material { font-size: 14px; }
+  .wb-forge-total { min-width: 0; }
+}
